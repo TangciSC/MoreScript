@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = [
+    "noise_lib",
+    "noise_jni",
+    "voxel_lib",
+    "voxel_jni",
+]

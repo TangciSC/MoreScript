@@ -1,0 +1,138 @@
+package com.morescript.tools.shared;
+
+import com.morescript.i18n.I18n;
+import com.moulberry.axiom.custom_blocks.CustomBlockState;
+import com.moulberry.axiom.custom_blocks.ServerCustomBlocks;
+import com.moulberry.axiom.editor.EditorUI;
+import com.moulberry.axiom.editor.widgets.BlockStateWidget;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.state.property.Property;
+
+import imgui.moulberry92.ImGui;
+
+/**
+ * Per-tool block palette: one slot per geometry category produced by the
+ * voxelization engine. Users may put any block into any slot; orientation and
+ * shape properties from the engine's geometry state are copied best-effort
+ * onto the chosen block (same Property instance = copy, otherwise skipped).
+ */
+public final class BlockPalette {
+
+    public static final int SLOT_FULL = 0;
+    public static final int SLOT_SLAB = 1;
+    public static final int SLOT_STAIR = 2;
+    public static final int SLOT_TRAPDOOR = 3;
+    public static final int SLOT_PISTON = 4;
+    public static final int SLOT_WALL = 5;
+    public static final int SLOT_PANE = 6;
+    public static final int SLOT_COUNT = 7;
+
+    private static final Block[] DEFAULT_BLOCKS = {
+        Blocks.STONE, Blocks.STONE_SLAB, Blocks.STONE_STAIRS, Blocks.IRON_TRAPDOOR,
+        Blocks.PISTON, Blocks.ANDESITE_WALL, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE
+    };
+
+    private static final String[] SLOT_I18N_KEYS = {
+        "tool.palette.slot_full", "tool.palette.slot_slab", "tool.palette.slot_stair",
+        "tool.palette.slot_trapdoor", "tool.palette.slot_piston", "tool.palette.slot_wall",
+        "tool.palette.slot_pane"
+    };
+
+    private static final String NBT_KEY = "morescript_palette";
+
+    private final BlockStateWidget[] widgets = new BlockStateWidget[SLOT_COUNT];
+
+    public BlockPalette() {
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            widgets[i] = new BlockStateWidget(DEFAULT_BLOCKS[i]);
+        }
+    }
+
+    public static int slotForType(int ty) {
+        if (ty >= VoxelBlockStates.PANE_START) return SLOT_PANE;
+        if (ty >= VoxelBlockStates.WALL_START) return SLOT_WALL;
+        if (ty >= VoxelBlockStates.PISTON_START) return SLOT_PISTON;
+        if (ty >= VoxelBlockStates.TRAPDOOR_START) return SLOT_TRAPDOOR;
+        if (ty >= VoxelBlockStates.STAIR_START) return SLOT_STAIR;
+        if (ty >= VoxelBlockStates.SLAB_START) return SLOT_SLAB;
+        return SLOT_FULL;
+    }
+
+    private BlockState slotState(int slot) {
+        try {
+            CustomBlockState cbs = widgets[slot].getBlockState();
+            if (cbs != null) return cbs.getVanillaState();
+        } catch (Exception ignored) {}
+        return DEFAULT_BLOCKS[slot].getDefaultState();
+    }
+
+    /**
+     * Resolve a variant type ID to the final BlockState: take the engine's
+     * geometry state, then re-target onto the user's slot block, copying every
+     * shared property (facing, half, shape, open, type, ...).
+     */
+    public BlockState resolve(int ty) {
+        BlockState geo = VoxelBlockStates.lookup(ty);
+        int slot = slotForType(ty);
+        BlockState user = slotState(slot);
+        if (user.getBlock() == geo.getBlock()) return geo;
+        return copyProperties(geo, user);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static BlockState copyProperties(BlockState from, BlockState to) {
+        BlockState result = to;
+        for (Property<?> prop : from.getProperties()) {
+            if (result.contains(prop)) {
+                try {
+                    result = result.with((Property) prop, (Comparable) from.get(prop));
+                } catch (Exception ignored) {}
+            }
+        }
+        return result;
+    }
+
+    public void renderImGui(String idSuffix) {
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            widgets[i].renderBlockSwitcher(EditorUI.getBlockList(),
+                I18n.get(SLOT_I18N_KEYS[i]) + "##palette_" + idSuffix + "_" + i);
+        }
+        if (ImGui.button(I18n.get("tool.palette.reset") + "##palette_reset_" + idSuffix)) {
+            reset();
+        }
+    }
+
+    public void reset() {
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            widgets[i] = new BlockStateWidget(DEFAULT_BLOCKS[i]);
+        }
+    }
+
+    public void writeNbt(NbtCompound tag) {
+        NbtCompound palette = new NbtCompound();
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            try {
+                CustomBlockState cbs = widgets[i].getBlockState();
+                if (cbs != null) palette.putString("slot" + i, ServerCustomBlocks.serialize(cbs));
+            } catch (Exception ignored) {}
+        }
+        tag.put(NBT_KEY, palette);
+    }
+
+    public void readNbt(NbtCompound tag) {
+        if (!tag.contains(NBT_KEY)) return;
+        NbtCompound palette = tag.getCompound(NBT_KEY);
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            String s = palette.getString("slot" + i);
+            if (s.isEmpty()) continue;
+            try {
+                CustomBlockState cbs = ServerCustomBlocks.deserialize(s);
+                if (cbs != null) widgets[i].setBlockState(cbs);
+            } catch (Exception ignored) {}
+        }
+    }
+}

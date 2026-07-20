@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "morescript",
+  "version": "${version}",
+  "name": "MoreScript",
+  "description": "In-game Lua scripting IDE and AI building agent for Axiom",
+  "authors": ["TangciSC"],
+  "contact": {
+    "sources": "https://github.com/TangciSC/MoreScript"
+  },
+  "license": "GPL-3.0",
+  "icon": "assets/morescript/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "com.morescript.client.MoreScriptClient"
+    ],
+    "main": [
+      "com.morescript.MoreScript"
+    ]
+  },
+  "mixins": [
+    "morescript.mixins.json",
+    {
+      "config": "morescript.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  },
+  "suggests": {
+    "axiom": "*"
+  }
+}
