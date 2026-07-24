@@ -7,6 +7,7 @@ import com.morescript.ide.MoreScriptConfig;
 import com.morescript.ide.MoreScriptIDE;
 import com.moulberry.axiom.render.regions.ChunkedBlockRegion;
 import com.moulberry.axiom.utils.RegionHelper;
+import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 
 import net.minecraft.block.BlockState;
 
@@ -44,10 +45,12 @@ public final class VoxelizationHelper {
         boolean convex,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out
     ) {
         return executeVoxel(cachedVertices, cachedFaces, convex,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             toolName, out, (BlockResolver) null);
     }
 
@@ -56,12 +59,14 @@ public final class VoxelizationHelper {
         boolean convex,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out, BlockPalette palette
     ) {
         BlockResolver resolver = palette == null ? null
             : (x, y, z, ty, fill) -> palette.resolve(ty);
         return executeVoxel(cachedVertices, cachedFaces, convex,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             toolName, out, resolver);
     }
 
@@ -70,7 +75,22 @@ public final class VoxelizationHelper {
         boolean convex,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out, BlockResolver resolver
+    ) {
+        return executeVoxel(cachedVertices, cachedFaces, convex,
+            useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors, toolName, out, resolver, null);
+    }
+
+    public static int[] executeVoxel(
+        Point3d[] cachedVertices, int[][] cachedFaces,
+        boolean convex,
+        boolean useSlabs, boolean useStairs, boolean useTrapdoors,
+        boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
+        String toolName, Result out, BlockResolver resolver,
+        AdditionalUndoOperation additionalUndoOp
     ) {
         double[] verts = new double[cachedVertices.length * 3];
         for (int i = 0; i < cachedVertices.length; i++) {
@@ -100,6 +120,7 @@ public final class VoxelizationHelper {
             (int) Math.floor(minX), (int) Math.floor(minY), (int) Math.floor(minZ),
             (int) Math.ceil(maxX), (int) Math.ceil(maxY), (int) Math.ceil(maxZ),
             convex, useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             MoreScriptConfig.getVoxelEps()
         );
         if (out != null) out.debugJavaMs = (System.nanoTime() - t0) / 1_000_000;
@@ -139,7 +160,11 @@ public final class VoxelizationHelper {
         }
 
         if (result[8] > 0) {
-            RegionHelper.pushBlockRegionChange(region, toolName);
+            if (additionalUndoOp != null) {
+                RegionHelper.pushBlockRegionChange(region, null, I18n.get("history.placed_blocks", result[8]), 0, additionalUndoOp);
+            } else {
+                RegionHelper.pushBlockRegionChange(region, I18n.get("history.placed_blocks", result[8]));
+            }
             MoreScriptIDE.addOutput(I18n.get("tool.common.filled", result[8]));
         }
         return result;
@@ -153,11 +178,13 @@ public final class VoxelizationHelper {
         double maxX, double maxY, double maxZ,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out
     ) {
         return executeVoxelExtrusion(polyXZ, bottomY, topY,
             minX, minY, minZ, maxX, maxY, maxZ,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             toolName, out, (BlockResolver) null);
     }
 
@@ -167,6 +194,7 @@ public final class VoxelizationHelper {
         double maxX, double maxY, double maxZ,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out, BlockPalette palette
     ) {
         BlockResolver resolver = palette == null ? null
@@ -174,6 +202,7 @@ public final class VoxelizationHelper {
         return executeVoxelExtrusion(polyXZ, bottomY, topY,
             minX, minY, minZ, maxX, maxY, maxZ,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             toolName, out, resolver);
     }
 
@@ -183,6 +212,7 @@ public final class VoxelizationHelper {
         double maxX, double maxY, double maxZ,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out, BlockResolver resolver
     ) {
         long t0 = System.nanoTime();
@@ -191,6 +221,7 @@ public final class VoxelizationHelper {
             (int) Math.floor(minX), (int) Math.floor(minY), (int) Math.floor(minZ),
             (int) Math.ceil(maxX), (int) Math.ceil(maxY), (int) Math.ceil(maxZ),
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             MoreScriptConfig.getVoxelEps()
         );
         if (out != null) out.debugJavaMs = (System.nanoTime() - t0) / 1_000_000;
@@ -242,11 +273,13 @@ public final class VoxelizationHelper {
         double maxX, double maxY, double maxZ,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out
     ) {
         return executeVoxelSurface(topVerts, topFaces, thickness,
             minX, minY, minZ, maxX, maxY, maxZ,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             toolName, out, (BlockResolver) null);
     }
 
@@ -256,6 +289,7 @@ public final class VoxelizationHelper {
         double maxX, double maxY, double maxZ,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out, BlockPalette palette
     ) {
         BlockResolver resolver = palette == null ? null
@@ -263,6 +297,7 @@ public final class VoxelizationHelper {
         return executeVoxelSurface(topVerts, topFaces, thickness,
             minX, minY, minZ, maxX, maxY, maxZ,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             toolName, out, resolver);
     }
 
@@ -272,6 +307,7 @@ public final class VoxelizationHelper {
         double maxX, double maxY, double maxZ,
         boolean useSlabs, boolean useStairs, boolean useTrapdoors,
         boolean usePistons, boolean useWalls, boolean usePanes,
+        boolean useDaylightDetectors,
         String toolName, Result out, BlockResolver resolver
     ) {
         double[] verts = new double[topVerts.length * 3];
@@ -294,6 +330,7 @@ public final class VoxelizationHelper {
             (int) Math.floor(minX), (int) Math.floor(minY), (int) Math.floor(minZ),
             (int) Math.ceil(maxX), (int) Math.ceil(maxY), (int) Math.ceil(maxZ),
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
+            useDaylightDetectors,
             MoreScriptConfig.getVoxelEps()
         );
         if (out != null) out.debugJavaMs = (System.nanoTime() - t0) / 1_000_000;

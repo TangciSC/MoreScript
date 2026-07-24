@@ -16,6 +16,7 @@ public class NativeMesh {
         boolean usePistons,
         boolean useWalls,
         boolean usePanes,
+        boolean useDaylightDetectors,
         float voxelEps
     );
 
@@ -31,6 +32,7 @@ public class NativeMesh {
         boolean usePistons,
         boolean useWalls,
         boolean usePanes,
+        boolean useDaylightDetectors,
         float voxelEps
     );
 
@@ -46,6 +48,7 @@ public class NativeMesh {
         boolean usePistons,
         boolean useWalls,
         boolean usePanes,
+        boolean useDaylightDetectors,
         float voxelEps
     );
 

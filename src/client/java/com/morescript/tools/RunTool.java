@@ -250,9 +250,23 @@ public class RunTool implements Tool {
             switch (action) {
                 case LEFT_MOUSE -> { if (gizmoList.leftClick()) return UserAction.ActionResult.USED_STOP; }
                 case RIGHT_MOUSE -> { var hit = Tool.raycastBlock(); if (hit != null) gizmoList.addGizmo(Vec3d.ofCenter(hit.getBlockPos())); return UserAction.ActionResult.USED_STOP; }
-                case UNDO -> { gizmoList.undo(); }
-                case REDO -> { gizmoList.redo(); }
-                case DELETE -> { gizmoList.delete(); }
+                case UNDO -> {
+                    if (!gizmoList.getGizmos().isEmpty()) {
+                        gizmoList.undo();
+                        return UserAction.ActionResult.USED_STOP;
+                    }
+                }
+                case REDO -> {
+                    if (gizmoList.redo()) {
+                        return UserAction.ActionResult.USED_STOP;
+                    }
+                }
+                case DELETE -> {
+                    if (!gizmoList.getGizmos().isEmpty()) {
+                        gizmoList.delete();
+                        return UserAction.ActionResult.USED_STOP;
+                    }
+                }
                 case ENTER -> { if (!gizmoList.getGizmos().isEmpty()) executeMulti(); return UserAction.ActionResult.USED_STOP; }
                 default -> { return UserAction.ActionResult.NOT_HANDLED; }
             }

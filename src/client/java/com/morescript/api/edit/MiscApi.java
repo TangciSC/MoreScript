@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 
-import com.morescript.exec.ScriptEngine;
+import com.morescript.exec.ScriptStagingRegion;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -28,9 +28,9 @@ public class MiscApi {
     private static int lookupBlock(int x, int y, int z) {
         var world = MinecraftClient.getInstance().world;
         if (world == null) return 0;
-        var engine = ScriptEngine.getCurrent();
-        if (engine != null) {
-            var staged = engine.getStaged(new BlockPos(x, y, z));
+        var staging = ScriptStagingRegion.getCurrent();
+        if (staging != null) {
+            var staged = staging.getStaged(new BlockPos(x, y, z));
             if (staged != null) return Block.getRawIdFromState(staged);
         }
         return Block.getRawIdFromState(world.getBlockState(new BlockPos(x, y, z)));
@@ -55,7 +55,7 @@ public class MiscApi {
                 int minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
                 int minZ = Math.min(z1, z2), maxZ = Math.max(z1, z2);
 
-                var engine = ScriptEngine.getCurrent();
+                var staging = ScriptStagingRegion.getCurrent();
                 int totalFilled = 0;
 
                 for (int iter = 0; iter < iterations; iter++) {
@@ -127,7 +127,7 @@ public class MiscApi {
                     int iterFilled = 0;
                     for (var fillEntry : fills.entrySet()) {
                         var pos = fillEntry.getKey();
-                        engine.stageBlock(pos.getX(), pos.getY(), pos.getZ(), fillEntry.getValue());
+                        staging.stageBlock(pos.getX(), pos.getY(), pos.getZ(), fillEntry.getValue());
                         iterFilled++;
                     }
 
@@ -157,7 +157,7 @@ public class MiscApi {
                 int minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
                 int minZ = Math.min(z1, z2), maxZ = Math.max(z1, z2);
 
-                var engine = ScriptEngine.getCurrent();
+                var staging = ScriptStagingRegion.getCurrent();
                 int totalRemoved = 0;
 
                 for (int iter = 0; iter < iterations; iter++) {
@@ -208,7 +208,7 @@ public class MiscApi {
                     int iterRemoved = 0;
                     for (var pos : eroded) {
                         if (restored.contains(pos)) continue;
-                        engine.stageBlock(pos.getX(), pos.getY(), pos.getZ(), 0);
+                        staging.stageBlock(pos.getX(), pos.getY(), pos.getZ(), 0);
                         iterRemoved++;
                     }
 
@@ -234,7 +234,7 @@ public class MiscApi {
                 int sourceBlock = lookupBlock(sx, sy, sz);
                 if (sourceBlock == targetBlock) return LuaValue.valueOf(0);
 
-                var engine = ScriptEngine.getCurrent();
+                var staging = ScriptStagingRegion.getCurrent();
                 var visited = new HashSet<BlockPos>();
                 var queue = new ArrayDeque<BlockPos>();
                 var start = new BlockPos(sx, sy, sz);
@@ -245,7 +245,7 @@ public class MiscApi {
 
                 while (!queue.isEmpty()) {
                     var p = queue.poll();
-                    engine.stageBlock(p.getX(), p.getY(), p.getZ(), targetBlock);
+                    staging.stageBlock(p.getX(), p.getY(), p.getZ(), targetBlock);
                     count++;
 
                     for (var dir : FACE_DIRS) {

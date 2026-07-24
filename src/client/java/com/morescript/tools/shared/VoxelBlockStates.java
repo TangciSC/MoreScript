@@ -2,6 +2,7 @@ package com.morescript.tools.shared;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DaylightDetectorBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.TrapdoorBlock;
@@ -16,7 +17,7 @@ public final class VoxelBlockStates {
 
     // Variant type ID protocol. MUST match rust/voxel_lib/src/lib.rs (same constant names).
     // [0]=full, [1,2]=slabs, [3..26]=stairs, [27..32]=trapdoors,
-    // [33..38]=pistons, [39..53]=walls, [54..68]=panes.
+    // [33..38]=pistons, [39..53]=walls, [54..68]=panes, [69]=daylight_detector.
     public static final int TYPE_FULL = 0;
     public static final int SLAB_START = 1;
     public static final int STAIR_START = 3;
@@ -24,7 +25,8 @@ public final class VoxelBlockStates {
     public static final int PISTON_START = 33;
     public static final int WALL_START = 39;
     public static final int PANE_START = 54;
-    public static final int TYPE_COUNT = 69;
+    public static final int TYPE_DAYLIGHT_DETECTOR = 69;
+    public static final int TYPE_COUNT = 70;
 
     public static final BlockState FULL;
     public static final BlockState SLAB_BOTTOM;
@@ -68,6 +70,8 @@ public final class VoxelBlockStates {
     public static final BlockState[] WALL_STATES;
     public static final BlockState[] PANE_STATES;
 
+    public static final BlockState DAYLIGHT_DETECTOR;
+
     static {
         FULL = Blocks.STONE.getDefaultState();
         SLAB_BOTTOM = Blocks.STONE_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM);
@@ -110,9 +114,13 @@ public final class VoxelBlockStates {
         PISTON_SOUTH = Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.EXTENDED, true).with(net.minecraft.block.PistonBlock.FACING, Direction.SOUTH);
         WALL_STATES = buildWallStates();
         PANE_STATES = buildPaneStates();
+        DAYLIGHT_DETECTOR = Blocks.DAYLIGHT_DETECTOR.getDefaultState()
+            .with(DaylightDetectorBlock.INVERTED, true)
+            .with(DaylightDetectorBlock.POWER, 0);
     }
 
     public static BlockState lookup(int ty) {
+        if (ty == TYPE_DAYLIGHT_DETECTOR) return DAYLIGHT_DETECTOR;
         if (ty >= PANE_START) return PANE_STATES[ty - PANE_START];
         if (ty >= WALL_START) return WALL_STATES[ty - WALL_START];
         return switch (ty) {

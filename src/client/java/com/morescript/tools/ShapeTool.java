@@ -10,7 +10,9 @@ import com.moulberry.axiom.render.Shapes;
 import com.moulberry.axiom.render.VertexConsumerProvider;
 import com.moulberry.axiom.restrictions.AxiomPermission;
 import com.moulberry.axiom.tools.Tool;
+import com.moulberry.axiom.tools.ToolManager;
 import com.moulberry.axiom.tools.modelling.GizmoList;
+import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 
 import com.github.quickhull3d.Point3d;
 
@@ -90,6 +92,7 @@ public class ShapeTool implements Tool {
     private boolean usePistons = true;
     private boolean useWalls = true;
     private boolean usePanes = true;
+    private boolean useDaylightDetectors = true;
 
     private final VoxelizationHelper.Result debug = new VoxelizationHelper.Result();
     private final BlockPalette palette = new BlockPalette();
@@ -400,14 +403,20 @@ public class ShapeTool implements Tool {
     }
 
     private void executeVoxel() {
+        executeVoxel(null);
+    }
+
+    private void executeVoxel(AdditionalUndoOperation undoOp) {
         computeMesh();
         if (cachedFaces == null || cachedVertices == null) return;
         if (shapes.isEmpty()) return;
 
+        VoxelizationHelper.BlockResolver resolver = (x, y, z, ty, fill) -> palette.resolve(ty);
         VoxelizationHelper.executeVoxel(
             cachedVertices, cachedFaces,
             false, useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
-            "ShapeTool", debug, palette
+            useDaylightDetectors,
+            "ShapeTool", debug, resolver, undoOp
         );
     }
 
@@ -510,27 +519,20 @@ public class ShapeTool implements Tool {
         ImGui.sliderFloat(I18n.get("tool.shape.stretch_z"), sz, 0.1f, 5.0f);
         if (sz[0] != sd.stretchZ) { sd.stretchZ = sz[0]; lastGizmoHash = 0; }
         ImGui.separator();
-        ImGuiSafe.textDisabled(I18n.get("tool.common.variant_select"));
-        boolean us2 = useSlabs;
-        if (ImGui.checkbox(I18n.get("tool.common.use_slabs"), us2)) useSlabs = !us2;
-        us2 = useStairs;
-        if (ImGui.checkbox(I18n.get("tool.common.use_stairs"), us2)) useStairs = !us2;
-        us2 = useTrapdoors;
-        if (ImGui.checkbox(I18n.get("tool.common.use_trapdoors"), us2)) useTrapdoors = !us2;
-        us2 = usePistons;
-        if (ImGui.checkbox(I18n.get("tool.common.use_pistons"), us2)) usePistons = !us2;
-        us2 = useWalls;
-        if (ImGui.checkbox(I18n.get("tool.common.use_walls"), us2)) useWalls = !us2;
-        us2 = usePanes;
-        if (ImGui.checkbox(I18n.get("tool.common.use_panes"), us2)) usePanes = !us2;
-        ImGui.separator();
-        if (ImGui.collapsingHeader(I18n.get("tool.palette.header"))) {
-            ImGuiSafe.textDisabled(I18n.get("tool.palette.hint"));
-            palette.renderImGui("shape");
+        if (ImGui.collapsingHeader(I18n.get("tool.common.variant_select"))) {
+            boolean[] toggles = {useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes, useDaylightDetectors};
+            palette.renderImGui("shape", toggles);
+            useSlabs = toggles[0];
+            useStairs = toggles[1];
+            useTrapdoors = toggles[2];
+            usePistons = toggles[3];
+            useWalls = toggles[4];
+            usePanes = toggles[5];
+            useDaylightDetectors = toggles[6];
         }
         ImGui.separator();
-        us2 = keepOnExecute;
-        if (ImGui.checkbox(I18n.get("tool.common.keep_execute"), us2)) keepOnExecute = !us2;
+        boolean v = keepOnExecute;
+        if (ImGui.checkbox(I18n.get("tool.common.keep_execute"), v)) keepOnExecute = !v;
         if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(I18n.get("tool.common.keep_tooltip"));
         ImGui.separator();
         if (ImGui.collapsingHeader(I18n.get("tool.common.debug"))) {
@@ -576,21 +578,27 @@ public class ShapeTool implements Tool {
                 int before = gizmoList.getGizmos().size();
                 gizmoList.undo();
                 int after = gizmoList.getGizmos().size();
-                if (after < before && shapes.size() > after) {
-                    shapes.remove(after);
-                    lastGizmoHash = 0;
+                if (after < before) {
+                    if (shapes.size() > after) {
+                        shapes.remove(after);
+                        lastGizmoHash = 0;
+                    }
+                    syncGizmoList();
+                    return UserAction.ActionResult.USED_STOP;
                 }
-                syncGizmoList();
             }
             case REDO -> {
                 int before = gizmoList.getGizmos().size();
                 gizmoList.redo();
                 int after = gizmoList.getGizmos().size();
-                if (after > before && shapes.size() < after) {
-                    shapes.add(new ShapeData(0));
-                    lastGizmoHash = 0;
+                if (after > before) {
+                    if (shapes.size() < after) {
+                        shapes.add(new ShapeData(0));
+                        lastGizmoHash = 0;
+                    }
+                    syncGizmoList();
+                    return UserAction.ActionResult.USED_STOP;
                 }
-                syncGizmoList();
             }
             case DELETE -> {
                 if (selectedIndex >= 0 && selectedIndex < shapes.size()) {
@@ -599,10 +607,12 @@ public class ShapeTool implements Tool {
                     shapes.remove(selectedIndex);
                     lastGizmoHash = 0;
                     syncGizmoList();
+                    return UserAction.ActionResult.USED_STOP;
                 }
             }
             case ENTER -> {
-                executeVoxel();
+                var undoOp = new ShapeToolUndoOp(this);
+                executeVoxel(undoOp);
                 if (!keepOnExecute) {
                     while (!gizmoList.getGizmos().isEmpty()) gizmoList.undo();
                     shapes.clear();
@@ -621,5 +631,53 @@ public class ShapeTool implements Tool {
         shapes.clear();
         selectedIndex = -1;
         cachedFaces = null; cachedVertices = null; lastGizmoHash = 0;
+    }
+
+    private static class ShapeToolUndoOp implements AdditionalUndoOperation {
+        private final List<Vec3d> gizmoSnap;
+        private final List<ShapeData> shapesSnap;
+        private final int selectedIdx;
+
+        ShapeToolUndoOp(ShapeTool tool) {
+            this.gizmoSnap = new ArrayList<>();
+            for (var g : tool.gizmoList.getGizmos()) {
+                this.gizmoSnap.add(g.getInterpPosition());
+            }
+            this.shapesSnap = new ArrayList<>();
+            for (var s : tool.shapes) {
+                ShapeData copy = new ShapeData(s.shapeMode);
+                copy.sphereRadius = s.sphereRadius;
+                copy.ringMajorR = s.ringMajorR;
+                copy.ringMinorR = s.ringMinorR;
+                copy.ringSegs = s.ringSegs;
+                copy.ringTubeSegs = s.ringTubeSegs;
+                copy.coneTopR = s.coneTopR;
+                copy.coneBottomR = s.coneBottomR;
+                copy.coneHeight = s.coneHeight;
+                copy.coneSegs = s.coneSegs;
+                copy.pitch = s.pitch;
+                copy.yaw = s.yaw;
+                copy.roll = s.roll;
+                copy.stretchX = s.stretchX;
+                copy.stretchY = s.stretchY;
+                copy.stretchZ = s.stretchZ;
+                this.shapesSnap.add(copy);
+            }
+            this.selectedIdx = tool.selectedIndex;
+        }
+
+        public void perform() {
+            var t = ToolManager.getCurrentTool();
+            if (t instanceof ShapeTool st) {
+                while (!st.gizmoList.getGizmos().isEmpty()) st.gizmoList.undo();
+                for (Vec3d p : gizmoSnap) st.gizmoList.addGizmo(p);
+                st.shapes.clear();
+                st.shapes.addAll(shapesSnap);
+                st.selectedIndex = selectedIdx;
+                st.lastGizmoHash = 0;
+                st.cachedFaces = null;
+                st.cachedVertices = null;
+            }
+        }
     }
 }

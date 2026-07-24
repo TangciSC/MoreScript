@@ -23,6 +23,7 @@ pub extern "system" fn Java_com_morescript_api_mesh_ffi_NativeMesh_voxelize(
     use_pistons: jboolean,
     use_walls: jboolean,
     use_panes: jboolean,
+    use_daylight_detectors: jboolean,
     voxel_eps: jfloat,
 ) -> jintArray {
     let verts_array = unsafe { JDoubleArray::from_raw(vertices) };
@@ -44,6 +45,7 @@ pub extern "system" fn Java_com_morescript_api_mesh_ffi_NativeMesh_voxelize(
         &verts_data, &faces_data,
         min_x, min_y, min_z, max_x, max_y, max_z,
         convex != 0, use_slabs != 0, use_stairs != 0, use_trapdoors != 0, use_pistons != 0, use_walls != 0, use_panes != 0,
+        use_daylight_detectors != 0,
         voxel_eps,
     );
 
@@ -71,6 +73,7 @@ pub extern "system" fn Java_com_morescript_api_mesh_ffi_NativeMesh_voxelizeExtru
     use_pistons: jboolean,
     use_walls: jboolean,
     use_panes: jboolean,
+    use_daylight_detectors: jboolean,
     voxel_eps: jfloat,
 ) -> jintArray {
     let poly_array = unsafe { JDoubleArray::from_raw(poly_xz) };
@@ -86,6 +89,7 @@ pub extern "system" fn Java_com_morescript_api_mesh_ffi_NativeMesh_voxelizeExtru
         min_x, min_y, min_z, max_x, max_y, max_z,
         use_slabs != 0, use_stairs != 0, use_trapdoors != 0,
         use_pistons != 0, use_walls != 0, use_panes != 0,
+        use_daylight_detectors != 0,
         voxel_eps,
     );
 
@@ -113,6 +117,7 @@ pub extern "system" fn Java_com_morescript_api_mesh_ffi_NativeMesh_voxelizeSurfa
     use_pistons: jboolean,
     use_walls: jboolean,
     use_panes: jboolean,
+    use_daylight_detectors: jboolean,
     voxel_eps: jfloat,
 ) -> jintArray {
     let tv_array = unsafe { JDoubleArray::from_raw(top_verts) };
@@ -149,6 +154,7 @@ pub extern "system" fn Java_com_morescript_api_mesh_ffi_NativeMesh_voxelizeSurfa
         use_pistons != 0,
         use_walls != 0,
         use_panes != 0,
+        use_daylight_detectors != 0,
         voxel_eps,
     );
 

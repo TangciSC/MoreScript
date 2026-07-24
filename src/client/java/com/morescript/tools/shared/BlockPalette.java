@@ -29,17 +29,19 @@ public final class BlockPalette {
     public static final int SLOT_PISTON = 4;
     public static final int SLOT_WALL = 5;
     public static final int SLOT_PANE = 6;
-    public static final int SLOT_COUNT = 7;
+    public static final int SLOT_DAYLIGHT_DETECTOR = 7;
+    public static final int SLOT_COUNT = 8;
 
     private static final Block[] DEFAULT_BLOCKS = {
         Blocks.STONE, Blocks.STONE_SLAB, Blocks.STONE_STAIRS, Blocks.IRON_TRAPDOOR,
-        Blocks.PISTON, Blocks.ANDESITE_WALL, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE
+        Blocks.PISTON, Blocks.ANDESITE_WALL, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE,
+        Blocks.DAYLIGHT_DETECTOR
     };
 
     private static final String[] SLOT_I18N_KEYS = {
         "tool.palette.slot_full", "tool.palette.slot_slab", "tool.palette.slot_stair",
         "tool.palette.slot_trapdoor", "tool.palette.slot_piston", "tool.palette.slot_wall",
-        "tool.palette.slot_pane"
+        "tool.palette.slot_pane", "tool.palette.slot_daylight_detector"
     };
 
     private static final String NBT_KEY = "morescript_palette";
@@ -53,6 +55,7 @@ public final class BlockPalette {
     }
 
     public static int slotForType(int ty) {
+        if (ty == VoxelBlockStates.TYPE_DAYLIGHT_DETECTOR) return SLOT_DAYLIGHT_DETECTOR;
         if (ty >= VoxelBlockStates.PANE_START) return SLOT_PANE;
         if (ty >= VoxelBlockStates.WALL_START) return SLOT_WALL;
         if (ty >= VoxelBlockStates.PISTON_START) return SLOT_PISTON;
@@ -96,10 +99,19 @@ public final class BlockPalette {
         return result;
     }
 
-    public void renderImGui(String idSuffix) {
+    public void renderImGui(String idSuffix, boolean[] toggles) {
         for (int i = 0; i < SLOT_COUNT; i++) {
             widgets[i].renderBlockSwitcher(EditorUI.getBlockList(),
-                I18n.get(SLOT_I18N_KEYS[i]) + "##palette_" + idSuffix + "_" + i);
+                "##palette_" + idSuffix + "_" + i);
+            if (i > 0 && toggles != null && i - 1 < toggles.length) {
+                ImGui.sameLine();
+                boolean v = toggles[i - 1];
+                if (ImGui.checkbox("##toggle_" + idSuffix + "_" + i, v)) {
+                    toggles[i - 1] = !v;
+                }
+            }
+            ImGui.sameLine();
+            ImGuiSafe.text(I18n.get(SLOT_I18N_KEYS[i]));
         }
         if (ImGui.button(I18n.get("tool.palette.reset") + "##palette_reset_" + idSuffix)) {
             reset();

@@ -9,7 +9,7 @@ thread_local! {
 
 // Variant type ID protocol. MUST match VoxelBlockStates.java (same constant names).
 // [0]=full, [1,2]=slabs, [3..26]=stairs, [27..32]=trapdoors,
-// [33..38]=pistons, [39..53]=walls, [54..68]=panes.
+// [33..38]=pistons, [39..53]=walls, [54..68]=panes, [69]=daylight_detector.
 pub const TYPE_FULL: i32 = 0;
 pub const SLAB_START: i32 = 1;
 pub const STAIR_START: i32 = 3;
@@ -17,7 +17,8 @@ pub const TRAPDOOR_START: i32 = 27;
 pub const PISTON_START: i32 = 33;
 pub const WALL_START: i32 = 39;
 pub const PANE_START: i32 = 54;
-pub const TYPE_COUNT: usize = 69;
+pub const TYPE_DAYLIGHT_DETECTOR: i32 = 69;
+pub const TYPE_COUNT: usize = 70;
 
 pub struct Vertex {
     pub x: f64,
@@ -476,6 +477,7 @@ fn precompute_totals() -> [[i32; TYPE_COUNT]; 3] {
         for pt in 0..PANE_TOTAL {
             totals[ri][PANE_START as usize + pt] = slotted_total(pt, 7, 8, r);
         }
+        totals[ri][TYPE_DAYLIGHT_DETECTOR as usize] = r * (6 * r / 16) * r;
     }
     totals
 }
@@ -712,6 +714,7 @@ fn pick_variant(
     x: i32, y: i32, z: i32,
     cd: Option<&ConvexData>, bvh: Option<&Bvh>,
     use_slabs: bool, use_stairs: bool, use_trapdoors: bool, use_pistons: bool, use_walls: bool, use_panes: bool,
+    use_daylight_detectors: bool,
     precomputed_totals: &[[i32; TYPE_COUNT]; 3],
     voxel_eps: f32,
 ) -> Option<(i32, i32)> {
@@ -731,6 +734,7 @@ fn pick_variant(
             || (ty >= PISTON_START && ty < WALL_START && use_pistons)
             || (ty >= WALL_START && ty < PANE_START && use_walls && wall_allowed)
             || (ty >= PANE_START && use_panes)
+            || (ty == TYPE_DAYLIGHT_DETECTOR && use_daylight_detectors)
     }).collect();
 
     let mut deep_map: Option<Vec<u8>> = None;
@@ -831,6 +835,7 @@ fn pick_variant(
                 36 => ps.query(h - h / 2, r, 0, r, 0, r),
                 37 => ps.query(0, r, 0, r, 0, h + h / 2),
                 38 => ps.query(0, r, 0, r, h - h / 2, r),
+                69 => ps.query(0, r, 0, r * 6 / 16, 0, r),
                 ty if ty >= WALL_START && ty < PANE_START => {
                     let pat = (ty - WALL_START) as usize;
                     let pat_data = &SLOT_PATS[pat];
@@ -878,6 +883,7 @@ pub fn voxelize(
     min_x: i32, min_y: i32, min_z: i32,
     max_x: i32, max_y: i32, max_z: i32,
     convex: bool, use_slabs: bool, use_stairs: bool, use_trapdoors: bool, use_pistons: bool, use_walls: bool, use_panes: bool,
+    use_daylight_detectors: bool,
     voxel_eps: f32,
 ) -> Vec<i32> {
     let vc = verts.len() / 3;
@@ -967,7 +973,7 @@ pub fn voxelize(
                     let fill = if has_edge_neighbor(x, y, z) { -2 } else { -1 };
                     Some(vec![x, y, z, TYPE_FULL, fill])
                 },
-                CLASS_EDGE => pick_variant(&vertices, &face_indices, &norms, x, y, z, cd_ref, bvh_ref, use_slabs, use_stairs, use_trapdoors, use_pistons, use_walls, use_panes, &precomputed_totals, voxel_eps)
+                CLASS_EDGE => pick_variant(&vertices, &face_indices, &norms, x, y, z, cd_ref, bvh_ref, use_slabs, use_stairs, use_trapdoors, use_pistons, use_walls, use_panes, use_daylight_detectors, &precomputed_totals, voxel_eps)
                     .map(|(ty, fill)| vec![x, y, z, ty, fill]),
                 _ => None,
             }
@@ -1136,6 +1142,7 @@ fn pick_variant_extrusion(
     bottom_y: f64, top_y: f64,
     x: i32, y: i32, z: i32,
     use_slabs: bool, use_stairs: bool, use_trapdoors: bool, use_pistons: bool, use_walls: bool, use_panes: bool,
+    use_daylight_detectors: bool,
     precomputed_totals: &[[i32; TYPE_COUNT]; 3],
     voxel_eps: f32,
 ) -> Option<(i32, i32)> {
@@ -1154,6 +1161,7 @@ fn pick_variant_extrusion(
                 || (ty >= PISTON_START && ty < WALL_START && use_pistons)
                 || (ty >= WALL_START && ty < PANE_START && use_walls && wall_allowed)
                 || (ty >= PANE_START && use_panes)
+                || (ty == TYPE_DAYLIGHT_DETECTOR && use_daylight_detectors)
         })
         .collect();
 
@@ -1232,6 +1240,7 @@ fn pick_variant_extrusion(
                 36 => query_3d(h - h / 2, r, 0, r, 0, r),
                 37 => query_3d(0, r, 0, r, 0, h + h / 2),
                 38 => query_3d(0, r, 0, r, h - h / 2, r),
+                69 => query_3d(0, r, 0, r * 6 / 16, 0, r),
                 ty if ty >= WALL_START && ty < PANE_START => {
                     let pat = (ty - WALL_START) as usize;
                     let pat_data = &SLOT_PATS[pat];
@@ -1300,6 +1309,7 @@ pub fn voxelize_extrusion(
     use_pistons: bool,
     use_walls: bool,
     use_panes: bool,
+    use_daylight_detectors: bool,
     voxel_eps: f32,
 ) -> Vec<i32> {
     let pc = poly_xz.len() / 2;
@@ -1395,6 +1405,7 @@ pub fn voxelize_extrusion(
             CLASS_EDGE => pick_variant_extrusion(
                 &poly, bottom_y, top_y, x, y, z,
                 use_slabs, use_stairs, use_trapdoors, use_pistons, use_walls, use_panes,
+                use_daylight_detectors,
                 &precomputed_totals, voxel_eps,
             )
             .map(|(ty, fill)| vec![x, y, z, ty, fill]),
@@ -1608,6 +1619,7 @@ fn pick_variant_surface(
     use_pistons: bool,
     use_walls: bool,
     use_panes: bool,
+    use_daylight_detectors: bool,
     precomputed_totals: &[[i32; TYPE_COUNT]; 3],
     voxel_eps: f32,
 ) -> Option<(i32, i32)> {
@@ -1627,6 +1639,7 @@ fn pick_variant_surface(
                 || (ty >= PISTON_START && ty < WALL_START && use_pistons)
                 || (ty >= WALL_START && ty < PANE_START && use_walls && wall_allowed)
                 || (ty >= PANE_START && use_panes)
+                || (ty == TYPE_DAYLIGHT_DETECTOR && use_daylight_detectors)
         })
         .collect();
 
@@ -1790,6 +1803,7 @@ fn pick_variant_surface(
                 36 => query_3d(h - h / 2, r, 0, r, 0, r),
                 37 => query_3d(0, r, 0, r, 0, h + h / 2),
                 38 => query_3d(0, r, 0, r, h - h / 2, r),
+                69 => query_3d(0, r, 0, r * 6 / 16, 0, r),
                 ty if ty >= WALL_START && ty < PANE_START => {
                     let pat = (ty - WALL_START) as usize;
                     let pat_data = &SLOT_PATS[pat];
@@ -1865,6 +1879,7 @@ pub fn voxelize_surface(
     use_pistons: bool,
     use_walls: bool,
     use_panes: bool,
+    use_daylight_detectors: bool,
     voxel_eps: f32,
 ) -> Vec<i32> {
     let vc = top_verts.len() / 3;
@@ -1980,6 +1995,7 @@ pub fn voxelize_surface(
             CLASS_EDGE => pick_variant_surface(
                 &poly, &tris, thickness, x, y, z, use_slabs, use_stairs,
                 use_trapdoors, use_pistons, use_walls, use_panes,
+                use_daylight_detectors,
                 &precomputed_totals, voxel_eps,
             )
             .map(|(ty, fill)| vec![x, y, z, ty, fill]),

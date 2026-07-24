@@ -7,7 +7,9 @@ import com.moulberry.axiom.render.AxiomWorldRenderContext;
 import com.moulberry.axiom.render.regions.ChunkedBlockRegion;
 import com.moulberry.axiom.restrictions.AxiomPermission;
 import com.moulberry.axiom.tools.Tool;
+import com.moulberry.axiom.tools.ToolManager;
 import com.moulberry.axiom.tools.modelling.GizmoList;
+import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 import com.moulberry.axiom.utils.RegionHelper;
 
 import com.github.quickhull3d.Point3d;
@@ -55,6 +57,7 @@ public class ImportTool implements Tool {
     private boolean usePistons = true;
     private boolean useWalls = true;
     private boolean usePanes = true;
+    private boolean useDaylightDetectors = true;
     private boolean useTextureColoring = false;
 
     private final VoxelizationHelper.Result debug = new VoxelizationHelper.Result();
@@ -141,6 +144,10 @@ public class ImportTool implements Tool {
     }
 
     private void executeVoxel() {
+        executeVoxel(null);
+    }
+
+    private void executeVoxel(AdditionalUndoOperation undoOp) {
         computeMesh();
         if (cachedFaces == null || cachedVertices == null) return;
 
@@ -161,7 +168,8 @@ public class ImportTool implements Tool {
         VoxelizationHelper.executeVoxel(
             cachedVertices, cachedFaces,
             false, useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
-            "ImportTool", debug, resolver
+            useDaylightDetectors,
+            "ImportTool", debug, resolver, undoOp
         );
     }
 
@@ -247,6 +255,8 @@ public class ImportTool implements Tool {
         if (ImGui.checkbox(I18n.get("tool.common.use_walls"), us2)) useWalls = !us2;
         us2 = usePanes;
         if (ImGui.checkbox(I18n.get("tool.common.use_panes"), us2)) usePanes = !us2;
+        boolean udd = useDaylightDetectors;
+        if (ImGui.checkbox(I18n.get("tool.common.use_daylight_detectors"), udd)) useDaylightDetectors = !udd;
         ImGui.separator();
         boolean colorAvailable = rawMesh != null && rawMesh.hasColorData();
         if (colorAvailable) {
@@ -299,11 +309,26 @@ public class ImportTool implements Tool {
                 if (hit != null) { gizmoList.addGizmo(Vec3d.ofCenter(hit.getBlockPos())); lastGizmoHash = 0; }
                 return UserAction.ActionResult.USED_STOP;
             }
-            case UNDO -> { gizmoList.undo(); lastGizmoHash = 0; }
-            case REDO -> { gizmoList.redo(); lastGizmoHash = 0; }
-            case DELETE -> { gizmoList.delete(); lastGizmoHash = 0; }
+            case UNDO -> {
+                if (!gizmoList.getGizmos().isEmpty()) {
+                    gizmoList.undo(); lastGizmoHash = 0;
+                    return UserAction.ActionResult.USED_STOP;
+                }
+            }
+            case REDO -> {
+                if (gizmoList.redo()) { lastGizmoHash = 0;
+                    return UserAction.ActionResult.USED_STOP;
+                }
+            }
+            case DELETE -> {
+                if (!gizmoList.getGizmos().isEmpty()) {
+                    gizmoList.delete(); lastGizmoHash = 0;
+                    return UserAction.ActionResult.USED_STOP;
+                }
+            }
             case ENTER -> {
-                executeVoxel();
+                var undoOp = new ImportToolUndoOp(this);
+                executeVoxel(undoOp);
                 if (!keepOnExecute) {
                     while (!gizmoList.getGizmos().isEmpty()) gizmoList.undo();
                     cachedFaces = null; cachedVertices = null; lastGizmoHash = 0;
@@ -318,5 +343,29 @@ public class ImportTool implements Tool {
     @Override
     public void reset() {
         cachedFaces = null; cachedVertices = null; lastGizmoHash = 0;
+    }
+
+    private static class ImportToolUndoOp implements AdditionalUndoOperation {
+        private final Vec3d gizmoPos;
+
+        ImportToolUndoOp(ImportTool tool) {
+            if (!tool.gizmoList.getGizmos().isEmpty()) {
+                var g = tool.gizmoList.getGizmos().get(0);
+                this.gizmoPos = g.getInterpPosition();
+            } else {
+                this.gizmoPos = null;
+            }
+        }
+
+        public void perform() {
+            var t = ToolManager.getCurrentTool();
+            if (t instanceof ImportTool it && gizmoPos != null) {
+                while (!it.gizmoList.getGizmos().isEmpty()) it.gizmoList.undo();
+                it.gizmoList.addGizmo(gizmoPos);
+                it.lastGizmoHash = 0;
+                it.cachedFaces = null;
+                it.cachedVertices = null;
+            }
+        }
     }
 }
