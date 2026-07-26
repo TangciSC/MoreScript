@@ -18,6 +18,7 @@ public class MoreScriptConfig {
     public static final ImBoolean paletteExcludeFluid = new ImBoolean(true);
     public static final ImBoolean paletteExcludeGlass = new ImBoolean(true);
     public static final ImBoolean paletteExcludeLuminous = new ImBoolean(true);
+    public static final ImBoolean simplifyWireframe = new ImBoolean(false);
 
     public static void open()  { open.set(true); }
     public static void close() { open.set(false); }
@@ -32,6 +33,7 @@ public class MoreScriptConfig {
     public static boolean isPaletteExcludeFluid() { return paletteExcludeFluid.get(); }
     public static boolean isPaletteExcludeGlass() { return paletteExcludeGlass.get(); }
     public static boolean isPaletteExcludeLuminous() { return paletteExcludeLuminous.get(); }
+    public static boolean isSimplifyWireframe() { return simplifyWireframe.get(); }
 
     public static void render() {
         if (!open.get()) return;
@@ -66,6 +68,10 @@ public class MoreScriptConfig {
             ImGui.checkbox(I18n.get("config.palette_exclude_fluid"), paletteExcludeFluid);
             ImGui.checkbox(I18n.get("config.palette_exclude_glass"), paletteExcludeGlass);
             ImGui.checkbox(I18n.get("config.palette_exclude_luminous"), paletteExcludeLuminous);
+
+            ImGui.separator();
+            ImGui.checkbox(I18n.get("config.simplify_wireframe"), simplifyWireframe);
+            ImGui.separator();
 
             ImGui.spacing();
             ImGui.separator();

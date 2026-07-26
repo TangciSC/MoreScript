@@ -46,9 +46,9 @@ import net.minecraft.util.math.Vec3d;
 public class RunTool implements Tool {
 
     public enum Mode {
-        BRUSH("笔刷", "右键拖动刷"),
-        SINGLE("单点", "右键单击"),
-        MULTI("多点", "右键加点,左键拖动,回车执行");
+        BRUSH("tool.run.mode_brush", "tool.run.mode_brush_hint"),
+        SINGLE("tool.run.mode_single", "tool.run.mode_single_hint"),
+        MULTI("tool.run.mode_multi", "tool.run.mode_multi_hint");
         public final String label, hint;
         Mode(String l, String h) { label = l; hint = h; }
     }
@@ -65,7 +65,12 @@ public class RunTool implements Tool {
 
     private final BrushWidget brushWidget = new BrushWidget();
     private final GizmoList gizmoList = new GizmoList();
+    private final char iconChar;
     private Mode mode = Mode.BRUSH;
+
+    public RunTool(char iconChar) {
+        this.iconChar = iconChar;
+    }
     private boolean painting;
     private AsyncToolPathProvider pathProvider;
     private ScriptEngine currentRunner;
@@ -81,7 +86,7 @@ public class RunTool implements Tool {
     private static final Pattern RE_ARG = Pattern.compile("\\$(\\w+)(?:\\(([^)]*)\\))?\\$");
 
     @Override public String name() { return "RunTool"; }
-    @Override public char iconChar() { return 59679; }
+    @Override public char iconChar() { return this.iconChar; }
     @Override public String keybindId() { return null; }
     @Override public int defaultKeybind() { return 0; }
     @Override public EnumSet<AxiomPermission> requiredPermissions() { return EnumSet.of(AxiomPermission.TOOL); }
@@ -164,8 +169,8 @@ public class RunTool implements Tool {
         parseArgs(raw);
 
         for (var m : Mode.values()) {
-            if (ImGui.radioButton(m.label, mode == m)) mode = m;
-            if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(m.hint);
+            if (ImGui.radioButton(I18n.get(m.label), mode == m)) mode = m;
+            if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(I18n.get(m.hint));
             ImGui.sameLine();
         }
         ImGui.newLine();

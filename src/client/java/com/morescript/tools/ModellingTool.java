@@ -33,6 +33,11 @@ public class ModellingTool implements Tool {
     enum Mode { FLAT, CATMULL_ROM, BEZIER, CONVEX, SURFACE, TRI_STRIP, TRI_FAN }
 
     private final GizmoList gizmoList = new GizmoList();
+    private final char iconChar;
+
+    public ModellingTool(char iconChar) {
+        this.iconChar = iconChar;
+    }
 
     private int lastGizmoHash;
     private Point3d[] cachedVertices;
@@ -63,7 +68,7 @@ public class ModellingTool implements Tool {
     private int activeColumnIdx = -1;
 
     @Override public String name() { return I18n.get("tool.modelling.name"); }
-    @Override public char iconChar() { return 0; }
+    @Override public char iconChar() { return this.iconChar; }
     @Override public String keybindId() { return null; }
     @Override public int defaultKeybind() { return 0; }
     @Override public EnumSet<AxiomPermission> requiredPermissions() { return EnumSet.of(AxiomPermission.TOOL); }
@@ -375,8 +380,6 @@ public class ModellingTool implements Tool {
         if (mode == Mode.BEZIER || mode == Mode.FLAT || mode == Mode.CATMULL_ROM) {
             int total = 0;
             for (var col : gridColumns) total += col.getGizmos().size();
-            ImGuiSafe.text(I18n.get("tool.modelling.control_points", total));
-            if (total == 0) ImGuiSafe.textDisabled(I18n.get("tool.modelling.hint_empty"));
             if (total > 0) {
                 if (ImGui.button(I18n.get("tool.common.clear_points"))) {
                     for (var col : gridColumns) while (!col.getGizmos().isEmpty()) col.undo();
@@ -384,7 +387,10 @@ public class ModellingTool implements Tool {
                     activeColumnIdx = -1;
                     cachedFaces = null; cachedVertices = null;
                 }
+                ImGui.sameLine();
             }
+            ImGuiSafe.text(I18n.get("tool.modelling.control_points", total));
+            if (total == 0) ImGuiSafe.textDisabled(I18n.get("tool.modelling.hint_empty"));
             ImGui.separator();
 
             if (ImGui.button(I18n.get("tool.modelling.add_row"))) {
@@ -397,6 +403,7 @@ public class ModellingTool implements Tool {
                 ImGui.sameLine();
                 ImGuiSafe.text(" ");
                 ImGui.sameLine();
+                ImGui.setNextItemWidth(ImGui.calcTextSize(I18n.get("tool.modelling.active_column") + " 99999").x + 30);
                 if (ImGui.beginCombo("##activeCol",
                         I18n.get("tool.modelling.active_column") + " " + (activeColumnIdx + 1))) {
                     for (int i = 0; i < gridColumns.size(); i++) {
@@ -425,16 +432,17 @@ public class ModellingTool implements Tool {
             }
         } else {
             int n = gizmoList.getGizmos().size();
-            ImGuiSafe.text(I18n.get("tool.modelling.control_points", n));
-            if (n == 0) ImGuiSafe.textDisabled(I18n.get("tool.modelling.hint_empty"));
-            if (n >= 3) ImGuiSafe.textDisabled(I18n.get("tool.modelling.live_preview"));
-            else if (n > 0) ImGuiSafe.textDisabled(I18n.get("tool.modelling.need_points"));
             if (n > 0) {
                 if (ImGui.button(I18n.get("tool.common.clear_points"))) {
                     while (!gizmoList.getGizmos().isEmpty()) gizmoList.undo();
                     cachedFaces = null; cachedVertices = null;
                 }
+                ImGui.sameLine();
             }
+            ImGuiSafe.text(I18n.get("tool.modelling.control_points", n));
+            if (n == 0) ImGuiSafe.textDisabled(I18n.get("tool.modelling.hint_empty"));
+            if (n >= 3) ImGuiSafe.textDisabled(I18n.get("tool.modelling.live_preview"));
+            else if (n > 0) ImGuiSafe.textDisabled(I18n.get("tool.modelling.need_points"));
         }
 
         if (mode == Mode.SURFACE || mode == Mode.TRI_STRIP || mode == Mode.TRI_FAN || mode == Mode.FLAT || mode == Mode.CATMULL_ROM || mode == Mode.BEZIER) {
@@ -466,6 +474,10 @@ public class ModellingTool implements Tool {
         }
 
         ImGui.separator();
+        boolean v = keepOnExecute;
+        if (ImGui.checkbox(I18n.get("tool.common.keep_execute"), v)) keepOnExecute = !v;
+        if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(I18n.get("tool.common.keep_tooltip"));
+        ImGui.separator();
         if (ImGui.collapsingHeader(I18n.get("tool.common.variant_select"))) {
             boolean[] toggles = {useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes, useDaylightDetectors};
             palette.renderImGui("modelling", toggles);
@@ -477,10 +489,6 @@ public class ModellingTool implements Tool {
             usePanes = toggles[5];
             useDaylightDetectors = toggles[6];
         }
-        ImGui.separator();
-        boolean v = keepOnExecute;
-        if (ImGui.checkbox(I18n.get("tool.common.keep_execute"), v)) keepOnExecute = !v;
-        if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(I18n.get("tool.common.keep_tooltip"));
         ImGui.separator();
         if (ImGui.collapsingHeader(I18n.get("tool.common.debug"))) {
             ImGuiSafe.text(I18n.get("tool.common.candidates", debug.debugCandidate));

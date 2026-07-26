@@ -35,6 +35,11 @@ import net.minecraft.util.math.Vec3d;
 public class ImportTool implements Tool {
 
     private final GizmoList gizmoList = new GizmoList();
+    private final char iconChar;
+
+    public ImportTool(char iconChar) {
+        this.iconChar = iconChar;
+    }
 
     private int lastGizmoHash;
     private Point3d[] cachedVertices;
@@ -63,7 +68,7 @@ public class ImportTool implements Tool {
     private final VoxelizationHelper.Result debug = new VoxelizationHelper.Result();
 
     @Override public String name() { return I18n.get("tool.import.name"); }
-    @Override public char iconChar() { return 0; }
+    @Override public char iconChar() { return this.iconChar; }
     @Override public String keybindId() { return null; }
     @Override public int defaultKeybind() { return 0; }
     @Override public EnumSet<AxiomPermission> requiredPermissions() { return EnumSet.of(AxiomPermission.TOOL); }
@@ -242,6 +247,10 @@ public class ImportTool implements Tool {
         if (rl[0] != roll) { roll = rl[0]; lastGizmoHash = 0; }
 
         ImGui.separator();
+        boolean keepV = keepOnExecute;
+        if (ImGui.checkbox(I18n.get("tool.common.keep_execute"), keepV)) keepOnExecute = !keepV;
+        if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(I18n.get("tool.common.keep_tooltip"));
+        ImGui.separator();
         ImGuiSafe.textDisabled(I18n.get("tool.common.variant_select"));
         boolean us2 = useSlabs;
         if (ImGui.checkbox(I18n.get("tool.common.use_slabs"), us2)) useSlabs = !us2;
@@ -271,10 +280,6 @@ public class ImportTool implements Tool {
                 ImGuiSafe.textDisabled("⚠ " + w);
             }
         }
-        ImGui.separator();
-        us2 = keepOnExecute;
-        if (ImGui.checkbox(I18n.get("tool.common.keep_execute"), us2)) keepOnExecute = !us2;
-        if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(I18n.get("tool.common.keep_tooltip"));
         ImGui.separator();
         if (ImGui.collapsingHeader(I18n.get("tool.common.debug"))) {
             ImGuiSafe.text(I18n.get("tool.common.candidates", debug.debugCandidate));

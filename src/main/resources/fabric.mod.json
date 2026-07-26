@@ -3,8 +3,8 @@
   "id": "morescript",
   "version": "${version}",
   "name": "MoreScript",
-  "description": "In-game Lua scripting IDE and AI building agent for Axiom",
-  "authors": ["TangciSC"],
+  "description": "Added more features",
+  "authors": ["开发者： TangciSC", "美术贡献: OMEGAU371"],
   "contact": {
     "sources": "https://github.com/TangciSC/MoreScript"
   },

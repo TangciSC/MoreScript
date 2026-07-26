@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "MainMenuBarMixin",
-    "EditorUIRenderMixin"
+    "EditorUIRenderMixin",
+    "EditorUIFontMixin",
+    "ToolsWindowFontMixin"
   ],
   "injectors": {
     "defaultRequire": 1
