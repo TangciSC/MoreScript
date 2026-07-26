@@ -27,10 +27,10 @@ import com.morescript.ide.MoreScriptIDE;
 import com.morescript.tools.shared.ImGuiSafe;
 import imgui.moulberry92.ImGui;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
 
 public class ImportTool implements Tool {
 
@@ -72,8 +72,8 @@ public class ImportTool implements Tool {
     @Override public String keybindId() { return null; }
     @Override public int defaultKeybind() { return 0; }
     @Override public EnumSet<AxiomPermission> requiredPermissions() { return EnumSet.of(AxiomPermission.TOOL); }
-    @Override public void writeSettings(NbtCompound tag) {}
-    @Override public void loadSettings(NbtCompound tag) {}
+    @Override public void writeSettings(CompoundTag tag) {}
+    @Override public void loadSettings(CompoundTag tag) {}
 
     private void rotatePoint(Point3d p) {
         if (yaw == 0f && pitch == 0f && roll == 0f) return;
@@ -174,7 +174,7 @@ public class ImportTool implements Tool {
             cachedVertices, cachedFaces,
             false, useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
             useDaylightDetectors,
-            "ImportTool", debug, resolver, undoOp
+            "ImportTool", debug, resolver, null, undoOp
         );
     }
 
@@ -311,7 +311,7 @@ public class ImportTool implements Tool {
             case RIGHT_MOUSE -> {
                 while (!gizmoList.getGizmos().isEmpty()) gizmoList.undo();
                 var hit = Tool.raycastBlock();
-                if (hit != null) { gizmoList.addGizmo(Vec3d.ofCenter(hit.getBlockPos())); lastGizmoHash = 0; }
+                if (hit != null) { gizmoList.addGizmo(Vec3.atCenterOf(hit.getBlockPos())); lastGizmoHash = 0; }
                 return UserAction.ActionResult.USED_STOP;
             }
             case UNDO -> {
@@ -351,7 +351,7 @@ public class ImportTool implements Tool {
     }
 
     private static class ImportToolUndoOp implements AdditionalUndoOperation {
-        private final Vec3d gizmoPos;
+        private final Vec3 gizmoPos;
 
         ImportToolUndoOp(ImportTool tool) {
             if (!tool.gizmoList.getGizmos().isEmpty()) {

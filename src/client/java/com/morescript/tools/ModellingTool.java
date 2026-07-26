@@ -2,16 +2,49 @@ package com.morescript.tools;
 
 import java.util.*;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.UserAction;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderPipelines;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.AxiomWorldRenderContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.Shapes;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.restrictions.AxiomPermission;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.Tool;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.ToolManager;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.modelling.GizmoList;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 
 import com.github.quickhull3d.Point3d;
@@ -24,11 +57,12 @@ import com.morescript.tools.shared.VoxelizationHelper;
 import com.morescript.tools.shared.ImGuiSafe;
 import imgui.moulberry92.ImGui;
 
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Vec3d;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
 
 public class ModellingTool implements Tool {
+    private static final com.mojang.blaze3d.vertex.VertexFormat LINES_FORMAT = com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
 
     enum Mode { FLAT, CATMULL_ROM, BEZIER, CONVEX, SURFACE, TRI_STRIP, TRI_FAN }
 
@@ -72,8 +106,8 @@ public class ModellingTool implements Tool {
     @Override public String keybindId() { return null; }
     @Override public int defaultKeybind() { return 0; }
     @Override public EnumSet<AxiomPermission> requiredPermissions() { return EnumSet.of(AxiomPermission.TOOL); }
-    @Override public void writeSettings(NbtCompound tag) { palette.writeNbt(tag); }
-    @Override public void loadSettings(NbtCompound tag) { palette.readNbt(tag); }
+    @Override public void writeSettings(CompoundTag tag) { palette.writeNbt(tag); }
+    @Override public void loadSettings(CompoundTag tag) { palette.readNbt(tag); }
 
     @Override
     public void render(AxiomWorldRenderContext ctx) {
@@ -108,26 +142,28 @@ public class ModellingTool implements Tool {
 
         var ps = ctx.poseStack();
         var vcp = VertexConsumerProvider.shared();
-        var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
-        ps.push();
+        var buf = vcp.begin(com.mojang.blaze3d.PrimitiveTopology.LINES, LINES_FORMAT);
+        ps.pushPose();
         ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z);
-        var entry = ps.peek();
+        var entry = ps.last();
 
         for (long edge : edges) {
             int a = (int) (edge >>> 32);
             int b = (int) (edge & 0xFFFFFFFFL);
             Point3d p1 = cachedVertices[a];
             Point3d p2 = cachedVertices[b];
-            Shapes.line(buf, entry, new Vec3d(p1.x, p1.y, p1.z), new Vec3d(p2.x, p2.y, p2.z));
+            Shapes.line(buf, entry, new Vec3(p1.x, p1.y, p1.z), new Vec3(p2.x, p2.y, p2.z));
         }
 
-        ps.pop();
+        ps.popPose();
         var mesh = vcp.build();
+        var drawBuf = new com.moulberry.axiom.core_rendering.AxiomDrawBuffer(com.moulberry.axiom.core_rendering.AxiomBufferUsage.STATIC_READ);
+        drawBuf.upload(mesh);
         AxiomRenderer.setLineWidthLegacy(2.0f);
         AxiomRenderer.setShaderColour(0, 1, 0, 1);
-        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, mesh, false);
+        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, drawBuf);
         AxiomRenderer.setShaderColour(0, 1, 0, 0.35f);
-        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, mesh, true);
+        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, drawBuf);
         AxiomRenderer.setLineWidthLegacy(1.0f);
         AxiomRenderer.setShaderColour(1, 1, 1, 1);
     }
@@ -178,7 +214,7 @@ public class ModellingTool implements Tool {
     @SuppressWarnings("unchecked")
     private void computeSurface(List gizmos) {
         int n = gizmos.size();
-        Vec3d[] pts = new Vec3d[n];
+        Vec3[] pts = new Vec3[n];
         for (int i = 0; i < n; i++) {
             var g = (com.moulberry.axiom.gizmo.Gizmo) gizmos.get(i);
             pts[i] = g.getInterpPosition();
@@ -192,7 +228,7 @@ public class ModellingTool implements Tool {
         for (int i = 0; i < n; i++) idx[i] = i;
         Arrays.sort(idx, Comparator.comparingDouble(i -> Math.atan2(pts[i].z - cz, pts[i].x - cx)));
 
-        Vec3d[] sorted = new Vec3d[n];
+        Vec3[] sorted = new Vec3[n];
         for (int i = 0; i < n; i++) sorted[i] = pts[idx[i]];
 
         var tf = triangulatePolygon(sorted);
@@ -204,13 +240,13 @@ public class ModellingTool implements Tool {
         List<Point3d> tvList = new ArrayList<>(n);
         for (int i = 0; i < n; i++) tvList.add(new Point3d(sorted[i].x, sorted[i].y, sorted[i].z));
         List<int[]> tfl = Arrays.asList(topFaces);
-        Vec3d[] nml = null;
+        Vec3[] nml = null;
         if (thickenAlongNormal) nml = computeVertexNormals(tvList, tfl);
 
         for (int i = 0; i < n; i++) {
             allVerts[i] = new Point3d(sorted[i].x, sorted[i].y, sorted[i].z);
             if (nml != null) {
-                Vec3d nm = nml[i];
+                Vec3 nm = nml[i];
                 allVerts[i + n] = new Point3d(
                     sorted[i].x - nm.x * thickness,
                     sorted[i].y - nm.y * thickness,
@@ -237,7 +273,7 @@ public class ModellingTool implements Tool {
         surfaceTopFaces = topFaces;
     }
 
-    private static List<int[]> triangulatePolygon(Vec3d[] pts) {
+    private static List<int[]> triangulatePolygon(Vec3[] pts) {
         int n = pts.length;
         boolean[] active = new boolean[n];
         int[] prev = new int[n], next = new int[n];
@@ -335,7 +371,7 @@ public class ModellingTool implements Tool {
             cachedVertices, cachedFaces,
             convex, useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
             useDaylightDetectors,
-            "ModellingTool", debug, resolver, undoOp
+            "ModellingTool", debug, resolver, null, undoOp
         );
     }
 
@@ -526,7 +562,7 @@ public class ModellingTool implements Tool {
             case LEFT_MOUSE -> { if (gizmoList.leftClick()) return UserAction.ActionResult.USED_STOP; }
             case RIGHT_MOUSE -> {
                 var hit = Tool.raycastBlock();
-                if (hit != null) { gizmoList.addGizmo(Vec3d.ofCenter(hit.getBlockPos())); lastGizmoHash = 0; }
+                if (hit != null) { gizmoList.addGizmo(Vec3.atCenterOf(hit.getBlockPos())); lastGizmoHash = 0; }
                 return UserAction.ActionResult.USED_STOP;
             }
             case UNDO -> {
@@ -585,7 +621,7 @@ public class ModellingTool implements Tool {
                 }
                 var hit = Tool.raycastBlock();
                 if (hit != null) {
-                    gridColumns.get(activeColumnIdx).addGizmo(Vec3d.ofCenter(hit.getBlockPos()));
+                    gridColumns.get(activeColumnIdx).addGizmo(Vec3.atCenterOf(hit.getBlockPos()));
                     lastGizmoHash = 0;
                 }
                 return UserAction.ActionResult.USED_STOP;
@@ -649,85 +685,85 @@ public class ModellingTool implements Tool {
         return r;
     }
 
-    private static Vec3d evalBezierCurve(List<Vec3d> cps, double t) {
+    private static Vec3 evalBezierCurve(List<Vec3> cps, double t) {
         int n = cps.size() - 1;
-        Vec3d result = new Vec3d(0, 0, 0);
+        Vec3 result = new Vec3(0, 0, 0);
         for (int i = 0; i <= n; i++) {
             double b = C(n, i) * Math.pow(t, i) * Math.pow(1 - t, n - i);
-            Vec3d p = cps.get(i);
+            Vec3 p = cps.get(i);
             result = result.add(p.x * b, p.y * b, p.z * b);
         }
         return result;
     }
 
-    private Vec3d evalBezierSurface(List<List<Vec3d>> ctrl, double u, double v) {
+    private Vec3 evalBezierSurface(List<List<Vec3>> ctrl, double u, double v) {
         int cols = ctrl.size();
         int rows = ctrl.get(0).size();
-        List<Vec3d> intermediate = new ArrayList<>();
+        List<Vec3> intermediate = new ArrayList<>();
         for (int ci = 0; ci < cols; ci++) {
-            Vec3d pt = evalBezierCurve(ctrl.get(ci), v);
+            Vec3 pt = evalBezierCurve(ctrl.get(ci), v);
             intermediate.add(pt);
         }
         return evalBezierCurve(intermediate, u);
     }
 
-    private static double maxCurvature(List<List<Vec3d>> ctrl) {
+    private static double maxCurvature(List<List<Vec3>> ctrl) {
         double maxDist = 0;
         int cols = ctrl.size();
         int rows = ctrl.get(0).size();
-        Vec3d mid = evalBezierSurfaceStatic(ctrl, 0.5, 0.5);
-        Vec3d cornerAvg = evalBezierSurfaceStatic(ctrl, 0.0, 0.0)
+        Vec3 mid = evalBezierSurfaceStatic(ctrl, 0.5, 0.5);
+        Vec3 cornerAvg = evalBezierSurfaceStatic(ctrl, 0.0, 0.0)
             .add(evalBezierSurfaceStatic(ctrl, 1.0, 0.0))
             .add(evalBezierSurfaceStatic(ctrl, 0.0, 1.0))
             .add(evalBezierSurfaceStatic(ctrl, 1.0, 1.0))
-            .multiply(0.25);
+            .scale(0.25);
         double dx = mid.x - cornerAvg.x;
         double dy = mid.y - cornerAvg.y;
         double dz = mid.z - cornerAvg.z;
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    private static Vec3d evalBezierSurfaceStatic(List<List<Vec3d>> ctrl, double u, double v) {
+    private static Vec3 evalBezierSurfaceStatic(List<List<Vec3>> ctrl, double u, double v) {
         int cols = ctrl.size();
         int rows = ctrl.get(0).size();
-        List<Vec3d> intermediate = new ArrayList<>();
+        List<Vec3> intermediate = new ArrayList<>();
         for (int ci = 0; ci < cols; ci++) {
-            Vec3d pt = evalBezierCurveStatic(ctrl.get(ci), v);
+            Vec3 pt = evalBezierCurveStatic(ctrl.get(ci), v);
             intermediate.add(pt);
         }
         return evalBezierCurveStatic(intermediate, u);
     }
 
-    private static Vec3d evalBezierCurveStatic(List<Vec3d> cps, double t) {
+    private static Vec3 evalBezierCurveStatic(List<Vec3> cps, double t) {
         int n = cps.size() - 1;
-        Vec3d result = new Vec3d(0, 0, 0);
+        Vec3 result = new Vec3(0, 0, 0);
         for (int i = 0; i <= n; i++) {
             double b = C(n, i) * Math.pow(t, i) * Math.pow(1 - t, n - i);
-            Vec3d p = cps.get(i);
+            Vec3 p = cps.get(i);
             result = result.add(p.x * b, p.y * b, p.z * b);
         }
         return result;
     }
 
     private static class SubdivResult {
-        List<List<Vec3d>> p00, p10, p01, p11;
+        List<List<Vec3>> p00, p10, p01, p11;
     }
-    private static SubdivResult subdivideSurface(List<List<Vec3d>> ctrl) {
+    private static SubdivResult subdivideSurface(List<List<Vec3>> ctrl) {
         int cols = ctrl.size();
         int rows = ctrl.get(0).size();
 
-        List<List<Vec3d>> left = new ArrayList<>();
-        List<List<Vec3d>> right = new ArrayList<>();
+        List<List<Vec3>> left = new ArrayList<>();
+        List<List<Vec3>> right = new ArrayList<>();
         for (int ci = 0; ci < cols; ci++) {
             left.add(new ArrayList<>(rows));
             right.add(new ArrayList<>(rows));
         }
 
         for (int ri = 0; ri < rows; ri++) {
-            List<Vec3d> colCurve = new ArrayList<>(cols);
+            List<Vec3> colCurve = new ArrayList<>(cols);
             for (int ci = 0; ci < cols; ci++) colCurve.add(ctrl.get(ci).get(ri));
-            List<Vec3d> l = new ArrayList<>();
-            List<Vec3d> r = new ArrayList<>();
+            List<Vec3> l = new ArrayList<>();
+            List<Vec3> r = new ArrayList<>();
             deCasteljauSplit(colCurve, 0.5, l, r);
             for (int ci = 0; ci < cols; ci++) {
                 left.get(ci).add(l.get(ci));
@@ -735,16 +771,16 @@ public class ModellingTool implements Tool {
             }
         }
 
-        List<List<Vec3d>> p00 = new ArrayList<>();
-        List<List<Vec3d>> p01 = new ArrayList<>();
-        List<List<Vec3d>> p10 = new ArrayList<>();
-        List<List<Vec3d>> p11 = new ArrayList<>();
+        List<List<Vec3>> p00 = new ArrayList<>();
+        List<List<Vec3>> p01 = new ArrayList<>();
+        List<List<Vec3>> p10 = new ArrayList<>();
+        List<List<Vec3>> p11 = new ArrayList<>();
         for (int ci = 0; ci < cols; ci++) {
-            List<Vec3d> bL = new ArrayList<>(), tL = new ArrayList<>();
+            List<Vec3> bL = new ArrayList<>(), tL = new ArrayList<>();
             deCasteljauSplit(left.get(ci), 0.5, bL, tL);
             p00.add(bL);
             p01.add(tL);
-            List<Vec3d> bR = new ArrayList<>(), tR = new ArrayList<>();
+            List<Vec3> bR = new ArrayList<>(), tR = new ArrayList<>();
             deCasteljauSplit(right.get(ci), 0.5, bR, tR);
             p10.add(bR);
             p11.add(tR);
@@ -758,39 +794,39 @@ public class ModellingTool implements Tool {
         return result;
     }
 
-    private static void deCasteljauSplit(List<Vec3d> pts, double t, List<Vec3d> left, List<Vec3d> right) {
+    private static void deCasteljauSplit(List<Vec3> pts, double t, List<Vec3> left, List<Vec3> right) {
         int n = pts.size();
-        Vec3d[][] d = new Vec3d[n][n];
+        Vec3[][] d = new Vec3[n][n];
         for (int i = 0; i < n; i++) d[0][i] = pts.get(i);
         for (int k = 1; k < n; k++) {
             for (int i = 0; i < n - k; i++) {
-                d[k][i] = d[k - 1][i].multiply(1 - t).add(d[k - 1][i + 1].multiply(t));
+                d[k][i] = d[k - 1][i].scale(1 - t).add(d[k - 1][i + 1].scale(t));
             }
         }
         for (int i = 0; i < n; i++) left.add(d[i][0]);
         for (int i = 0; i < n; i++) right.add(d[n - 1 - i][i]);
     }
 
-    private static Vec3d[] computeVertexNormals(List<Point3d> verts, List<int[]> faces) {
-        Vec3d[] result = new Vec3d[verts.size()];
-        for (int i = 0; i < result.length; i++) result[i] = new Vec3d(0, 0, 0);
+    private static Vec3[] computeVertexNormals(List<Point3d> verts, List<int[]> faces) {
+        Vec3[] result = new Vec3[verts.size()];
+        for (int i = 0; i < result.length; i++) result[i] = new Vec3(0, 0, 0);
         for (int[] f : faces) {
             Point3d v0 = verts.get(f[0]), v1 = verts.get(f[1]), v2 = verts.get(f[2]);
-            Vec3d e1 = new Vec3d(v1.x - v0.x, v1.y - v0.y, v1.z - v0.z);
-            Vec3d e2 = new Vec3d(v2.x - v0.x, v2.y - v0.y, v2.z - v0.z);
-            Vec3d fn = e1.crossProduct(e2).normalize();
+            Vec3 e1 = new Vec3(v1.x - v0.x, v1.y - v0.y, v1.z - v0.z);
+            Vec3 e2 = new Vec3(v2.x - v0.x, v2.y - v0.y, v2.z - v0.z);
+            Vec3 fn = e1.cross(e2).normalize();
             result[f[0]] = result[f[0]].add(fn);
             result[f[1]] = result[f[1]].add(fn);
             result[f[2]] = result[f[2]].add(fn);
         }
         for (int i = 0; i < result.length; i++) {
             double len = result[i].length();
-            if (len > 1e-10) result[i] = result[i].multiply(1.0 / len);
+            if (len > 1e-10) result[i] = result[i].scale(1.0 / len);
         }
         return result;
     }
 
-    private void adaptiveTessellate(List<List<Vec3d>> ctrl, int depth,
+    private void adaptiveTessellate(List<List<Vec3>> ctrl, int depth,
                                      List<Point3d> vertices, List<int[]> faces,
                                      int maxDepth, double tolerance) {
         if (depth >= maxDepth || maxCurvature(ctrl) < tolerance) {
@@ -802,7 +838,7 @@ public class ModellingTool implements Tool {
                 double u = (double) ci / (cols - 1);
                 for (int ri = 0; ri < rows; ri++) {
                     double v = (double) ri / (rows - 1);
-                    Vec3d pt = evalBezierSurface(ctrl, u, v);
+                    Vec3 pt = evalBezierSurface(ctrl, u, v);
                     vertices.add(new Point3d(pt.x, pt.y, pt.z));
                 }
             }
@@ -831,9 +867,9 @@ public class ModellingTool implements Tool {
         for (var col : gridColumns) total += col.getGizmos().size();
         if (gridColumns.isEmpty() || total < 2) { cachedVertices = null; cachedFaces = null; return; }
 
-        List<List<Vec3d>> columns = new ArrayList<>();
+        List<List<Vec3>> columns = new ArrayList<>();
         for (var col : gridColumns) {
-            List<Vec3d> pts = new ArrayList<>();
+            List<Vec3> pts = new ArrayList<>();
             for (var g : col.getGizmos()) pts.add(g.getInterpPosition());
             if (pts.size() >= 2) columns.add(pts);
         }
@@ -843,15 +879,15 @@ public class ModellingTool implements Tool {
         for (var col : columns) maxLen = Math.max(maxLen, col.size());
         if (maxLen < 2) { cachedVertices = null; cachedFaces = null; return; }
 
-        List<List<Vec3d>> padded = new ArrayList<>();
+        List<List<Vec3>> padded = new ArrayList<>();
         for (var col : columns) {
-            List<Vec3d> pc = new ArrayList<>(col);
-            Vec3d last = col.get(col.size() - 1);
+            List<Vec3> pc = new ArrayList<>(col);
+            Vec3 last = col.get(col.size() - 1);
             while (pc.size() < maxLen) pc.add(last);
             padded.add(pc);
         }
 
-        List<List<Vec3d>> ctrl = new ArrayList<>();
+        List<List<Vec3>> ctrl = new ArrayList<>();
         for (int ci = 0; ci < padded.size(); ci++) ctrl.add(padded.get(ci));
 
         List<Point3d> topVerts = new ArrayList<>();
@@ -863,14 +899,14 @@ public class ModellingTool implements Tool {
         int n = topVerts.size();
         Point3d[] allVerts = new Point3d[n * 2];
 
-        Vec3d[] normals = null;
+        Vec3[] normals = null;
         int[] probeGroups = null;
         if (thickenAlongNormal) {
             normals = computeVertexNormals(topVerts, topFaces);
             Point3d[] probeVerts = new Point3d[n];
             for (int i = 0; i < n; i++) {
                 Point3d p = topVerts.get(i);
-                Vec3d nm = normals[i];
+                Vec3 nm = normals[i];
                 probeVerts[i] = new Point3d(p.x - nm.x * 0.1, p.y - nm.y * 0.1, p.z - nm.z * 0.1);
             }
             probeGroups = findVertexGroups(probeVerts, 0.05);
@@ -880,7 +916,7 @@ public class ModellingTool implements Tool {
             Point3d p = topVerts.get(i);
             allVerts[i] = new Point3d(p.x, p.y, p.z);
             if (thickenAlongNormal && normals != null) {
-                Vec3d nm = normals[i];
+                Vec3 nm = normals[i];
                 allVerts[i + n] = new Point3d(
                     p.x - nm.x * thickness,
                     p.y - nm.y * thickness,
@@ -958,9 +994,9 @@ public class ModellingTool implements Tool {
         for (var col : gridColumns) total += col.getGizmos().size();
         if (gridColumns.isEmpty() || total < 2) { cachedVertices = null; cachedFaces = null; return; }
 
-        List<List<Vec3d>> columns = new ArrayList<>();
+        List<List<Vec3>> columns = new ArrayList<>();
         for (var col : gridColumns) {
-            List<Vec3d> pts = new ArrayList<>();
+            List<Vec3> pts = new ArrayList<>();
             for (var g : col.getGizmos()) pts.add(g.getInterpPosition());
             if (pts.size() >= 2) columns.add(pts);
         }
@@ -970,10 +1006,10 @@ public class ModellingTool implements Tool {
         for (var col : columns) maxLen = Math.max(maxLen, col.size());
         if (maxLen < 2) { cachedVertices = null; cachedFaces = null; return; }
 
-        List<List<Vec3d>> padded = new ArrayList<>();
+        List<List<Vec3>> padded = new ArrayList<>();
         for (var col : columns) {
-            List<Vec3d> pc = new ArrayList<>(col);
-            Vec3d last = col.get(col.size() - 1);
+            List<Vec3> pc = new ArrayList<>(col);
+            Vec3 last = col.get(col.size() - 1);
             while (pc.size() < maxLen) pc.add(last);
             padded.add(pc);
         }
@@ -989,7 +1025,7 @@ public class ModellingTool implements Tool {
             double u = (double) ui / res;
             for (int vi = 0; vi <= res; vi++) {
                 double v = (double) vi / res;
-                Vec3d pt = bilinearSample(padded, u, v);
+                Vec3 pt = bilinearSample(padded, u, v);
                 topVerts.add(new Point3d(pt.x, pt.y, pt.z));
             }
         }
@@ -1004,7 +1040,7 @@ public class ModellingTool implements Tool {
             }
         }
 
-        Vec3d[] nml = null;
+        Vec3[] nml = null;
         if (thickenAlongNormal) nml = computeVertexNormals(topVerts, topFaces);
 
         int vCount = topVerts.size();
@@ -1013,7 +1049,7 @@ public class ModellingTool implements Tool {
             Point3d p = topVerts.get(i);
             allVerts[i] = new Point3d(p.x, p.y, p.z);
             if (nml != null) {
-                Vec3d nm = nml[i];
+                Vec3 nm = nml[i];
                 allVerts[i + vCount] = new Point3d(
                     p.x - nm.x * thickness, p.y - nm.y * thickness, p.z - nm.z * thickness);
             } else {
@@ -1044,7 +1080,7 @@ public class ModellingTool implements Tool {
         cachedFaces = allFaces.toArray(new int[0][]);
     }
 
-    private static Vec3d bilinearSample(List<List<Vec3d>> padded, double u, double v) {
+    private static Vec3 bilinearSample(List<List<Vec3>> padded, double u, double v) {
         int cols = padded.size(), rows = padded.get(0).size();
         double uu = u * (cols - 1);
         double vv = v * (rows - 1);
@@ -1052,13 +1088,13 @@ public class ModellingTool implements Tool {
         int j0 = (int) vv, j1 = Math.min(j0 + 1, rows - 1);
         double su = uu - i0, sv = vv - j0;
 
-        Vec3d a = lerp(padded.get(i0).get(j0), padded.get(i1).get(j0), su);
-        Vec3d b = lerp(padded.get(i0).get(j1), padded.get(i1).get(j1), su);
+        Vec3 a = lerp(padded.get(i0).get(j0), padded.get(i1).get(j0), su);
+        Vec3 b = lerp(padded.get(i0).get(j1), padded.get(i1).get(j1), su);
         return lerp(a, b, sv);
     }
 
-    private static Vec3d lerp(Vec3d a, Vec3d b, double t) {
-        return new Vec3d(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+    private static Vec3 lerp(Vec3 a, Vec3 b, double t) {
+        return new Vec3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
     }
 
     private void computeCatmullRom() {
@@ -1066,9 +1102,9 @@ public class ModellingTool implements Tool {
         for (var col : gridColumns) total += col.getGizmos().size();
         if (gridColumns.isEmpty() || total < 2) { cachedVertices = null; cachedFaces = null; return; }
 
-        List<List<Vec3d>> columns = new ArrayList<>();
+        List<List<Vec3>> columns = new ArrayList<>();
         for (var col : gridColumns) {
-            List<Vec3d> pts = new ArrayList<>();
+            List<Vec3> pts = new ArrayList<>();
             for (var g : col.getGizmos()) pts.add(g.getInterpPosition());
             if (pts.size() >= 2) columns.add(pts);
         }
@@ -1078,10 +1114,10 @@ public class ModellingTool implements Tool {
         for (var col : columns) maxLen = Math.max(maxLen, col.size());
         if (maxLen < 2) { cachedVertices = null; cachedFaces = null; return; }
 
-        List<List<Vec3d>> padded = new ArrayList<>();
+        List<List<Vec3>> padded = new ArrayList<>();
         for (var col : columns) {
-            List<Vec3d> pc = new ArrayList<>(col);
-            Vec3d last = col.get(col.size() - 1);
+            List<Vec3> pc = new ArrayList<>(col);
+            Vec3 last = col.get(col.size() - 1);
             while (pc.size() < maxLen) pc.add(last);
             padded.add(pc);
         }
@@ -1096,7 +1132,7 @@ public class ModellingTool implements Tool {
             double u = (double) ui / res;
             for (int vi = 0; vi <= res; vi++) {
                 double v = (double) vi / res;
-                Vec3d pt = catmullRom2D(u, v, padded);
+                Vec3 pt = catmullRom2D(u, v, padded);
                 topVerts.add(new Point3d(pt.x, pt.y, pt.z));
             }
         }
@@ -1111,7 +1147,7 @@ public class ModellingTool implements Tool {
             }
         }
 
-        Vec3d[] nml = null;
+        Vec3[] nml = null;
         if (thickenAlongNormal) nml = computeVertexNormals(topVerts, topFaces);
 
         int vCount = topVerts.size();
@@ -1120,7 +1156,7 @@ public class ModellingTool implements Tool {
             Point3d p = topVerts.get(i);
             allVerts[i] = new Point3d(p.x, p.y, p.z);
             if (nml != null) {
-                Vec3d nm = nml[i];
+                Vec3 nm = nml[i];
                 allVerts[i + vCount] = new Point3d(
                     p.x - nm.x * thickness, p.y - nm.y * thickness, p.z - nm.z * thickness);
             } else {
@@ -1151,20 +1187,20 @@ public class ModellingTool implements Tool {
         cachedFaces = allFaces.toArray(new int[0][]);
     }
 
-    private static Vec3d catmullRom2D(double u, double v, List<List<Vec3d>> grid) {
+    private static Vec3 catmullRom2D(double u, double v, List<List<Vec3>> grid) {
         int rows = grid.size();
         double f = u * (rows - 1);
         int i = (int) f;
         double frac = f - i;
         int p0 = Math.max(0, i - 1), p1 = i, p2 = Math.min(rows - 1, i + 1), p3 = Math.min(rows - 1, i + 2);
-        Vec3d a = catmullRom1D(v, grid.get(p0));
-        Vec3d b = catmullRom1D(v, grid.get(p1));
-        Vec3d c = catmullRom1D(v, grid.get(p2));
-        Vec3d d = catmullRom1D(v, grid.get(p3));
+        Vec3 a = catmullRom1D(v, grid.get(p0));
+        Vec3 b = catmullRom1D(v, grid.get(p1));
+        Vec3 c = catmullRom1D(v, grid.get(p2));
+        Vec3 d = catmullRom1D(v, grid.get(p3));
         return catmullRomPosition(a, b, c, d, frac);
     }
 
-    private static Vec3d catmullRom1D(double t, List<Vec3d> pts) {
+    private static Vec3 catmullRom1D(double t, List<Vec3> pts) {
         int n = pts.size();
         double f = t * (n - 1);
         int i = (int) f;
@@ -1173,19 +1209,19 @@ public class ModellingTool implements Tool {
         return catmullRomPosition(pts.get(p0), pts.get(p1), pts.get(p2), pts.get(p3), frac);
     }
 
-    private static Vec3d catmullRomPosition(Vec3d p0, Vec3d p1, Vec3d p2, Vec3d p3, double t) {
+    private static Vec3 catmullRomPosition(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double t) {
         double t0 = 0;
-        double t1 = t0 + Math.sqrt(p1.squaredDistanceTo(p0));
-        double t2 = t1 + Math.sqrt(p2.squaredDistanceTo(p1));
-        double t3 = t2 + Math.sqrt(p3.squaredDistanceTo(p2));
+        double t1 = t0 + Math.sqrt(p1.distanceToSqr(p0));
+        double t2 = t1 + Math.sqrt(p2.distanceToSqr(p1));
+        double t3 = t2 + Math.sqrt(p3.distanceToSqr(p2));
         double target = t1 + t * (t2 - t1);
 
-        Vec3d A = (t1 != t0) ? lerp(p0, p1, (target - t0) / (t1 - t0)) : lerp(p0, p1, 0.5);
-        Vec3d B = (t2 != t1) ? lerp(p1, p2, (target - t1) / (t2 - t1)) : lerp(p1, p2, 0.5);
-        Vec3d C = (t3 != t2) ? lerp(p2, p3, (target - t2) / (t3 - t2)) : lerp(p2, p3, 0.5);
+        Vec3 A = (t1 != t0) ? lerp(p0, p1, (target - t0) / (t1 - t0)) : lerp(p0, p1, 0.5);
+        Vec3 B = (t2 != t1) ? lerp(p1, p2, (target - t1) / (t2 - t1)) : lerp(p1, p2, 0.5);
+        Vec3 C = (t3 != t2) ? lerp(p2, p3, (target - t2) / (t3 - t2)) : lerp(p2, p3, 0.5);
 
-        Vec3d D = (t2 != t0) ? lerp(A, B, (target - t0) / (t2 - t0)) : lerp(A, B, 0.5);
-        Vec3d E = (t3 != t1) ? lerp(B, C, (target - t1) / (t3 - t1)) : lerp(B, C, 0.5);
+        Vec3 D = (t2 != t0) ? lerp(A, B, (target - t0) / (t2 - t0)) : lerp(A, B, 0.5);
+        Vec3 E = (t3 != t1) ? lerp(B, C, (target - t1) / (t3 - t1)) : lerp(B, C, 0.5);
 
         return (t2 != t1) ? lerp(D, E, (target - t1) / (t2 - t1)) : lerp(D, E, 0.5);
     }
@@ -1221,7 +1257,7 @@ public class ModellingTool implements Tool {
     private void buildThicknessMesh(List<Point3d> topVerts, List<int[]> topFaces) {
         int n = topVerts.size();
 
-        Vec3d[] nml = null;
+        Vec3[] nml = null;
         if (thickenAlongNormal) nml = computeVertexNormals(topVerts, topFaces);
 
         Point3d[] allVerts = new Point3d[n * 2];
@@ -1229,7 +1265,7 @@ public class ModellingTool implements Tool {
             Point3d p = topVerts.get(i);
             allVerts[i] = new Point3d(p.x, p.y, p.z);
             if (nml != null) {
-                Vec3d nm = nml[i];
+                Vec3 nm = nml[i];
                 allVerts[i + n] = new Point3d(p.x - nm.x * thickness, p.y - nm.y * thickness, p.z - nm.z * thickness);
             } else {
                 allVerts[i + n] = new Point3d(p.x, p.y - thickness, p.z);
@@ -1295,8 +1331,8 @@ public class ModellingTool implements Tool {
     }
 
     private static class ModellingUndoOp implements AdditionalUndoOperation {
-        private final List<List<Vec3d>> snapCols;
-        private final List<Vec3d> gizmoSnap;
+        private final List<List<Vec3>> snapCols;
+        private final List<Vec3> gizmoSnap;
         private final Mode mode;
         private final float thickness;
         private final boolean alongNormal;
@@ -1304,7 +1340,7 @@ public class ModellingTool implements Tool {
         ModellingUndoOp(ModellingTool tool) {
             this.snapCols = new ArrayList<>();
             for (var col : tool.gridColumns) {
-                List<Vec3d> pts = new ArrayList<>();
+                List<Vec3> pts = new ArrayList<>();
                 for (var g : col.getGizmos()) pts.add(g.getInterpPosition());
                 this.snapCols.add(pts);
             }
@@ -1325,13 +1361,13 @@ public class ModellingTool implements Tool {
                     mt.gridColumns.clear();
                     for (var pts : snapCols) {
                         var col = new GizmoList();
-                        for (Vec3d p : pts) col.addGizmo(p);
+                        for (Vec3 p : pts) col.addGizmo(p);
                         mt.gridColumns.add(col);
                     }
                     mt.activeColumnIdx = snapCols.isEmpty() ? -1 : 0;
                 } else {
                     while (!mt.gizmoList.getGizmos().isEmpty()) mt.gizmoList.undo();
-                    for (Vec3d p : gizmoSnap) mt.gizmoList.addGizmo(p);
+                    for (Vec3 p : gizmoSnap) mt.gizmoList.addGizmo(p);
                 }
                 mt.mode = mode;
                 mt.thickness = thickness;

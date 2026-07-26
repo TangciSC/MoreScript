@@ -3,26 +3,89 @@ package com.morescript.tools;
 import java.util.*;
 import java.util.regex.*;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.UserAction;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.brush_shapes.BrushShape;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderPipelines;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.custom_blocks.CustomBlockState;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.editor.EditorUI;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.editor.ImGuiHelper;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.editor.widgets.BrushWidget;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.editor.widgets.SelectBlockWidget;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.mask.MaskContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.mask.MaskElement;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.mask.MaskManager;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.pather.async.AsyncToolPatherUnique;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.pather.async.AsyncToolPathProvider;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiomclientapi.funcinterfaces.TriIntConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.AxiomWorldRenderContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.Shapes;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.restrictions.AxiomPermission;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.Tool;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.modelling.GizmoList;
 import org.luaj.vm2.LuaValue;
 import com.morescript.exec.ScriptEngine;
@@ -30,24 +93,25 @@ import com.morescript.ide.LuaOutputSink;
 import com.morescript.i18n.I18n;
 import com.morescript.ide.MoreScriptIDE;
 
-import com.morescript.tools.shared.ImGuiSafe;
+import com.morescript.tools.shared.ImGuiSafe;
 import imgui.moulberry92.ImGui;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
-public class RunTool implements Tool {
+public class RunTool implements Tool {
+    private static final com.mojang.blaze3d.vertex.VertexFormat LINES_FORMAT = com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
 
-    public enum Mode {
-        BRUSH("tool.run.mode_brush", "tool.run.mode_brush_hint"),
-        SINGLE("tool.run.mode_single", "tool.run.mode_single_hint"),
+    public enum Mode {
+        BRUSH("tool.run.mode_brush", "tool.run.mode_brush_hint"),
+        SINGLE("tool.run.mode_single", "tool.run.mode_single_hint"),
         MULTI("tool.run.mode_multi", "tool.run.mode_multi_hint");
         public final String label, hint;
         Mode(String l, String h) { label = l; hint = h; }
@@ -63,13 +127,13 @@ public class RunTool implements Tool {
         Arg(ArgType t, String n) { type = t; name = n; }
     }
 
-    private final BrushWidget brushWidget = new BrushWidget();
-    private final GizmoList gizmoList = new GizmoList();
-    private final char iconChar;
-    private Mode mode = Mode.BRUSH;
-
-    public RunTool(char iconChar) {
-        this.iconChar = iconChar;
+    private final BrushWidget brushWidget = new BrushWidget();
+    private final GizmoList gizmoList = new GizmoList();
+    private final char iconChar;
+    private Mode mode = Mode.BRUSH;
+
+    public RunTool(char iconChar) {
+        this.iconChar = iconChar;
     }
     private boolean painting;
     private AsyncToolPathProvider pathProvider;
@@ -90,8 +154,8 @@ public class RunTool implements Tool {
     @Override public String keybindId() { return null; }
     @Override public int defaultKeybind() { return 0; }
     @Override public EnumSet<AxiomPermission> requiredPermissions() { return EnumSet.of(AxiomPermission.TOOL); }
-    @Override public void writeSettings(NbtCompound tag) { brushWidget.writeSettings(tag); }
-    @Override public void loadSettings(NbtCompound tag) { brushWidget.loadSettings(tag); }
+    @Override public void writeSettings(CompoundTag tag) { brushWidget.writeSettings(tag); }
+    @Override public void loadSettings(CompoundTag tag) { brushWidget.loadSettings(tag); }
 
     private void parseArgs(String raw) {
         if (raw == null || raw.equals(lastRaw)) return;
@@ -133,8 +197,8 @@ public class RunTool implements Tool {
                             a.blockName = p[1].trim(); a.rawPattern = mr.group(); newArgs.add(a);
                         }
                     }
-                } catch (NumberFormatException ignored) {
-                    MoreScriptIDE.addOutput("[RunTool] " + I18n.get("error.prefix") + ": invalid value in " + mr.group());
+                } catch (NumberFormatException ignored) {
+                    MoreScriptIDE.addOutput("[RunTool] " + I18n.get("error.prefix") + ": invalid value in " + mr.group());
                 }
             }
         }
@@ -147,7 +211,7 @@ public class RunTool implements Tool {
             String val = switch (a.type) {
                 case INT -> String.valueOf(a.intVal); case FLOAT -> String.valueOf(a.floatVal);
                 case BOOL -> String.valueOf(a.boolVal);
-                case BLOCKSTATE -> a.blockState != null ? String.valueOf(Block.getRawIdFromState(a.blockState.getVanillaState())) : String.valueOf(resolveDefaultBlock(a.blockName));
+                case BLOCKSTATE -> a.blockState != null ? String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(a.blockState.getVanillaState().getBlock())) : String.valueOf(resolveDefaultBlock(a.blockName));
             };
             raw = raw.replace(a.rawPattern, val);
         }
@@ -158,9 +222,9 @@ public class RunTool implements Tool {
     private static int resolveDefaultBlock(String name) {
         var id = Identifier.tryParse("minecraft:" + name);
         if (id == null) id = Identifier.tryParse(name);
-        Block block = null; if (id != null) block = Registries.BLOCK.get(id);
+        Block block = null; if (id != null) block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id).orElse(null).value();
         if (block == null) block = Blocks.STONE;
-        return Block.getRawIdFromState(block.getDefaultState());
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(block);
     }
 
     @Override
@@ -169,7 +233,7 @@ public class RunTool implements Tool {
         parseArgs(raw);
 
         for (var m : Mode.values()) {
-            if (ImGui.radioButton(I18n.get(m.label), mode == m)) mode = m;
+            if (ImGui.radioButton(I18n.get(m.label), mode == m)) mode = m;
             if (ImGui.isItemHovered()) ImGuiSafe.setTooltip(I18n.get(m.hint));
             ImGui.sameLine();
         }
@@ -212,11 +276,11 @@ public class RunTool implements Tool {
                     else if (pathProvider != null) {
                         pathProvider.update();
                         if (currentRunner != null) {
-                            currentRunner.getRegion().render(ctx, Vec3d.ZERO, 0.6f, 0.3f);
+                            currentRunner.getRegion().render(ctx, Vec3.ZERO, 0.6f, 0.3f);
                         }
                     }
                 }
-                if (hit != null) brushWidget.renderPreview(ctx, Vec3d.ofCenter(hit.getBlockPos()), 3);
+                if (hit != null) brushWidget.renderPreview(ctx, Vec3.atCenterOf(hit.getBlockPos()), 3);
             }
             case SINGLE -> {
                 var hit = Tool.raycastBlock();
@@ -230,7 +294,7 @@ public class RunTool implements Tool {
                 if (multiPreview && !gizmoList.getGizmos().isEmpty()) {
                     updateMultiPreview();
                     if (previewRunner != null) {
-                        previewRunner.getRegion().render(ctx, Vec3d.ZERO, 0.5f, 0.2f);
+                        previewRunner.getRegion().render(ctx, Vec3.ZERO, 0.5f, 0.2f);
                     }
                 }
             }
@@ -240,12 +304,15 @@ public class RunTool implements Tool {
     private void drawLines(AxiomWorldRenderContext ctx) {
         var gizmos = gizmoList.getGizmos(); if (gizmos.size() < 2) return;
         var ps = ctx.poseStack(); var vcp = VertexConsumerProvider.shared();
-        var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
-        ps.push(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.peek();
+        var buf = vcp.begin(com.mojang.blaze3d.PrimitiveTopology.LINES, LINES_FORMAT);
+        ps.pushPose(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.last();
         for (int i = 1; i < gizmos.size(); i++) Shapes.line(buf, entry, gizmos.get(i-1).getInterpPosition(), gizmos.get(i).getInterpPosition());
-        ps.pop(); var mesh = vcp.build();
-        AxiomRenderer.setShaderColour(0, 1, 0, 1); AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, mesh, false);
-        AxiomRenderer.setShaderColour(0, 1, 0, 0.35f); AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, mesh, true);
+        ps.popPose();
+        var mesh = vcp.build();
+        var drawBuf = new com.moulberry.axiom.core_rendering.AxiomDrawBuffer(com.moulberry.axiom.core_rendering.AxiomBufferUsage.STATIC_READ);
+        drawBuf.upload(mesh);
+        AxiomRenderer.setShaderColour(0, 1, 0, 1); AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, drawBuf);
+        AxiomRenderer.setShaderColour(0, 1, 0, 0.35f); AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, drawBuf);
         AxiomRenderer.setShaderColour(1, 1, 1, 1);
     }
 
@@ -254,23 +321,23 @@ public class RunTool implements Tool {
         if (mode == Mode.MULTI) {
             switch (action) {
                 case LEFT_MOUSE -> { if (gizmoList.leftClick()) return UserAction.ActionResult.USED_STOP; }
-                case RIGHT_MOUSE -> { var hit = Tool.raycastBlock(); if (hit != null) gizmoList.addGizmo(Vec3d.ofCenter(hit.getBlockPos())); return UserAction.ActionResult.USED_STOP; }
-                case UNDO -> {
-                    if (!gizmoList.getGizmos().isEmpty()) {
-                        gizmoList.undo();
-                        return UserAction.ActionResult.USED_STOP;
-                    }
-                }
-                case REDO -> {
-                    if (gizmoList.redo()) {
-                        return UserAction.ActionResult.USED_STOP;
-                    }
-                }
-                case DELETE -> {
-                    if (!gizmoList.getGizmos().isEmpty()) {
-                        gizmoList.delete();
-                        return UserAction.ActionResult.USED_STOP;
-                    }
+                case RIGHT_MOUSE -> { var hit = Tool.raycastBlock(); if (hit != null) gizmoList.addGizmo(Vec3.atCenterOf(hit.getBlockPos())); return UserAction.ActionResult.USED_STOP; }
+                case UNDO -> {
+                    if (!gizmoList.getGizmos().isEmpty()) {
+                        gizmoList.undo();
+                        return UserAction.ActionResult.USED_STOP;
+                    }
+                }
+                case REDO -> {
+                    if (gizmoList.redo()) {
+                        return UserAction.ActionResult.USED_STOP;
+                    }
+                }
+                case DELETE -> {
+                    if (!gizmoList.getGizmos().isEmpty()) {
+                        gizmoList.delete();
+                        return UserAction.ActionResult.USED_STOP;
+                    }
                 }
                 case ENTER -> { if (!gizmoList.getGizmos().isEmpty()) executeMulti(); return UserAction.ActionResult.USED_STOP; }
                 default -> { return UserAction.ActionResult.NOT_HANDLED; }
@@ -304,7 +371,7 @@ public class RunTool implements Tool {
         String body = hasOnce ? parts[1] : parts[0];
         var compiledBody = runner.compile(body);
         currentRunner = runner; BrushShape shape = brushWidget.getBrushShape();
-        var maskCtx = ignoreMask ? null : new MaskContext(MinecraftClient.getInstance().world);
+        var maskCtx = ignoreMask ? null : new MaskContext(Minecraft.getInstance().level);
         var mask = ignoreMask ? null : MaskManager.getDestMask();
         pathProvider = new AsyncToolPathProvider(new AsyncToolPatherUnique(shape, (TriIntConsumer) (x, y, z) -> {
             if (!checkMask(maskCtx, mask, x, y, z)) return;
@@ -317,7 +384,7 @@ public class RunTool implements Tool {
 
     private void executeSingle(BlockPos pos) {
         if (!ignoreMask) {
-            var ctx = new MaskContext(MinecraftClient.getInstance().world);
+            var ctx = new MaskContext(Minecraft.getInstance().level);
             var mask = MaskManager.getDestMask();
             if (!checkMask(ctx, mask, pos.getX(), pos.getY(), pos.getZ())) return;
         }
@@ -338,10 +405,10 @@ public class RunTool implements Tool {
         String body = hasOnce ? parts[1] : parts[0];
         var compiledBody = runner.compile(body);
         var gizmos = gizmoList.getGizmos();
-        var positions = new ArrayList<Vec3d>();
+        var positions = new ArrayList<Vec3>();
         for (var g : gizmos) positions.add(g.getInterpPosition());
         runner.setGizmoPositions(positions);
-        var maskCtx = ignoreMask ? null : new MaskContext(MinecraftClient.getInstance().world);
+        var maskCtx = ignoreMask ? null : new MaskContext(Minecraft.getInstance().level);
         var mask = ignoreMask ? null : MaskManager.getDestMask();
         int idx = 0;
         for (var g : gizmos) {
@@ -380,10 +447,10 @@ public class RunTool implements Tool {
 
         previewRunner.clearStaged();
         var gizmos = gizmoList.getGizmos();
-        var positions = new ArrayList<Vec3d>();
+        var positions = new ArrayList<Vec3>();
         for (var g : gizmos) positions.add(g.getInterpPosition());
         previewRunner.setGizmoPositions(positions);
-        var maskCtx = ignoreMask ? null : new MaskContext(MinecraftClient.getInstance().world);
+        var maskCtx = ignoreMask ? null : new MaskContext(Minecraft.getInstance().level);
         var mask = ignoreMask ? null : MaskManager.getDestMask();
         int idx = 0;
         for (var g : gizmos) {

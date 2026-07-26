@@ -6,10 +6,10 @@ import java.util.HashSet;
 
 import com.morescript.exec.ScriptStagingRegion;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaError;
@@ -26,14 +26,14 @@ public class MiscApi {
     };
 
     private static int lookupBlock(int x, int y, int z) {
-        var world = MinecraftClient.getInstance().world;
+        var world = Minecraft.getInstance().level;
         if (world == null) return 0;
         var staging = ScriptStagingRegion.getCurrent();
         if (staging != null) {
             var staged = staging.getStaged(new BlockPos(x, y, z));
-            if (staged != null) return Block.getRawIdFromState(staged);
+            if (staged != null) return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(staged.getBlock());
         }
-        return Block.getRawIdFromState(world.getBlockState(new BlockPos(x, y, z)));
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(world.getBlockState(new BlockPos(x, y, z)).getBlock());
     }
 
     public static void register(Globals globals) {

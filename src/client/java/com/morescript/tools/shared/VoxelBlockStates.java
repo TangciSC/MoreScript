@@ -1,17 +1,18 @@
 package com.morescript.tools.shared;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.DaylightDetectorBlock;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
-import net.minecraft.block.TrapdoorBlock;
-import net.minecraft.block.WallBlock;
-import net.minecraft.block.enums.BlockHalf;
-import net.minecraft.block.enums.WallShape;
-import net.minecraft.block.enums.SlabType;
-import net.minecraft.block.enums.StairShape;
-import net.minecraft.util.math.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DaylightDetectorBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.WallSide;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.core.Direction;
 
 public final class VoxelBlockStates {
 
@@ -73,50 +74,50 @@ public final class VoxelBlockStates {
     public static final BlockState DAYLIGHT_DETECTOR;
 
     static {
-        FULL = Blocks.STONE.getDefaultState();
-        SLAB_BOTTOM = Blocks.STONE_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM);
-        SLAB_TOP = Blocks.STONE_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP);
-        STAIR_SB = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_NB = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_ST = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_NT = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_EB = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_WB = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_ET = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_WT = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.STRAIGHT);
-        STAIR_SB_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_NB_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_EB_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_WB_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_ST_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_NT_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_ET_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_WT_IL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.INNER_LEFT);
-        STAIR_ST_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        STAIR_NT_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        STAIR_WT_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        STAIR_ET_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST).with(StairsBlock.HALF, BlockHalf.TOP).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        STAIR_SB_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        STAIR_NB_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        STAIR_WB_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        STAIR_EB_OL = Blocks.STONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST).with(StairsBlock.HALF, BlockHalf.BOTTOM).with(StairsBlock.SHAPE, StairShape.OUTER_LEFT);
-        TRAPDOOR_CB = Blocks.IRON_TRAPDOOR.getDefaultState().with(TrapdoorBlock.OPEN, false).with(TrapdoorBlock.HALF, BlockHalf.BOTTOM);
-        TRAPDOOR_CT = Blocks.IRON_TRAPDOOR.getDefaultState().with(TrapdoorBlock.OPEN, false).with(TrapdoorBlock.HALF, BlockHalf.TOP);
-        TRAPDOOR_OE = Blocks.IRON_TRAPDOOR.getDefaultState().with(TrapdoorBlock.OPEN, true).with(TrapdoorBlock.HALF, BlockHalf.BOTTOM).with(TrapdoorBlock.FACING, Direction.EAST);
-        TRAPDOOR_OW = Blocks.IRON_TRAPDOOR.getDefaultState().with(TrapdoorBlock.OPEN, true).with(TrapdoorBlock.HALF, BlockHalf.BOTTOM).with(TrapdoorBlock.FACING, Direction.WEST);
-        TRAPDOOR_ON = Blocks.IRON_TRAPDOOR.getDefaultState().with(TrapdoorBlock.OPEN, true).with(TrapdoorBlock.HALF, BlockHalf.BOTTOM).with(TrapdoorBlock.FACING, Direction.NORTH);
-        TRAPDOOR_OS = Blocks.IRON_TRAPDOOR.getDefaultState().with(TrapdoorBlock.OPEN, true).with(TrapdoorBlock.HALF, BlockHalf.BOTTOM).with(TrapdoorBlock.FACING, Direction.SOUTH);
-        PISTON_UP = Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.EXTENDED, true).with(net.minecraft.block.PistonBlock.FACING, Direction.UP);
-        PISTON_DOWN = Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.EXTENDED, true).with(net.minecraft.block.PistonBlock.FACING, Direction.DOWN);
-        PISTON_WEST = Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.EXTENDED, true).with(net.minecraft.block.PistonBlock.FACING, Direction.WEST);
-        PISTON_EAST = Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.EXTENDED, true).with(net.minecraft.block.PistonBlock.FACING, Direction.EAST);
-        PISTON_NORTH = Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.EXTENDED, true).with(net.minecraft.block.PistonBlock.FACING, Direction.NORTH);
-        PISTON_SOUTH = Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.EXTENDED, true).with(net.minecraft.block.PistonBlock.FACING, Direction.SOUTH);
+        FULL = Blocks.STONE.defaultBlockState();
+        SLAB_BOTTOM = Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
+        SLAB_TOP = Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        STAIR_SB = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_NB = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_ST = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_NT = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_EB = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_WB = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_ET = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_WT = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+        STAIR_SB_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_NB_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_EB_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_WB_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_ST_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_NT_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_ET_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_WT_IL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.INNER_LEFT);
+        STAIR_ST_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        STAIR_NT_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        STAIR_WT_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        STAIR_ET_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        STAIR_SB_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        STAIR_NB_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        STAIR_WB_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        STAIR_EB_OL = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT);
+        TRAPDOOR_CB = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, false).setValue(TrapDoorBlock.HALF, Half.BOTTOM);
+        TRAPDOOR_CT = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, false).setValue(TrapDoorBlock.HALF, Half.TOP);
+        TRAPDOOR_OE = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.FACING, Direction.EAST);
+        TRAPDOOR_OW = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.FACING, Direction.WEST);
+        TRAPDOOR_ON = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.FACING, Direction.NORTH);
+        TRAPDOOR_OS = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.FACING, Direction.SOUTH);
+        PISTON_UP = Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, true).setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.UP);
+        PISTON_DOWN = Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, true).setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.DOWN);
+        PISTON_WEST = Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, true).setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.WEST);
+        PISTON_EAST = Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, true).setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.EAST);
+        PISTON_NORTH = Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, true).setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.NORTH);
+        PISTON_SOUTH = Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, true).setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.SOUTH);
         WALL_STATES = buildWallStates();
         PANE_STATES = buildPaneStates();
-        DAYLIGHT_DETECTOR = Blocks.DAYLIGHT_DETECTOR.getDefaultState()
-            .with(DaylightDetectorBlock.INVERTED, true)
-            .with(DaylightDetectorBlock.POWER, 0);
+        DAYLIGHT_DETECTOR = Blocks.DAYLIGHT_DETECTOR.defaultBlockState()
+            .setValue(DaylightDetectorBlock.INVERTED, true)
+            .setValue(DaylightDetectorBlock.POWER, 0);
     }
 
     public static BlockState lookup(int ty) {
@@ -157,12 +158,12 @@ public final class VoxelBlockStates {
         };
         BlockState[] states = new BlockState[15];
         for (int i = 0; i < 15; i++) {
-            states[i] = Blocks.ANDESITE_WALL.getDefaultState()
-                .with(WallBlock.EAST_SHAPE, pats[i][0] ? WallShape.TALL : WallShape.NONE)
-                .with(WallBlock.WEST_SHAPE, pats[i][1] ? WallShape.TALL : WallShape.NONE)
-                .with(WallBlock.NORTH_SHAPE, pats[i][2] ? WallShape.TALL : WallShape.NONE)
-                .with(WallBlock.SOUTH_SHAPE, pats[i][3] ? WallShape.TALL : WallShape.NONE)
-                .with(WallBlock.UP, false);
+            states[i] = Blocks.COBBLESTONE_WALL.defaultBlockState()
+                .setValue(WallBlock.EAST, pats[i][0] ? WallSide.TALL : WallSide.NONE)
+                .setValue(WallBlock.WEST, pats[i][1] ? WallSide.TALL : WallSide.NONE)
+                .setValue(WallBlock.NORTH, pats[i][2] ? WallSide.TALL : WallSide.NONE)
+                .setValue(WallBlock.SOUTH, pats[i][3] ? WallSide.TALL : WallSide.NONE)
+                .setValue(WallBlock.UP, false);
         }
         return states;
     }
@@ -177,11 +178,11 @@ public final class VoxelBlockStates {
         };
         BlockState[] states = new BlockState[15];
         for (int i = 0; i < 15; i++) {
-            states[i] = Blocks.LIGHT_GRAY_STAINED_GLASS_PANE.getDefaultState()
-                .with(net.minecraft.block.PaneBlock.EAST, pats[i][0])
-                .with(net.minecraft.block.PaneBlock.WEST, pats[i][1])
-                .with(net.minecraft.block.PaneBlock.NORTH, pats[i][2])
-                .with(net.minecraft.block.PaneBlock.SOUTH, pats[i][3]);
+            states[i] = Blocks.STAINED_GLASS_PANE.lightGray().defaultBlockState()
+                .setValue(IronBarsBlock.EAST, pats[i][0])
+                .setValue(IronBarsBlock.WEST, pats[i][1])
+                .setValue(IronBarsBlock.NORTH, pats[i][2])
+                .setValue(IronBarsBlock.SOUTH, pats[i][3]);
         }
         return states;
     }

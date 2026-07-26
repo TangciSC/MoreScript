@@ -2,16 +2,49 @@ package com.morescript.tools;
 
 import java.util.*;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.UserAction;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderPipelines;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.AxiomWorldRenderContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.Shapes;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.restrictions.AxiomPermission;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.Tool;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.ToolManager;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.modelling.GizmoList;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 
 import com.github.quickhull3d.Point3d;
@@ -25,11 +58,12 @@ import com.morescript.ide.MoreScriptConfig;
 import com.morescript.tools.shared.ImGuiSafe;
 import imgui.moulberry92.ImGui;
 
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Vec3d;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
 
-public class ShapeTool implements Tool {
+public class ShapeTool implements Tool {
+    private static final com.mojang.blaze3d.vertex.VertexFormat LINES_FORMAT = com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
 
     public static final String[] SHAPE_NAMES = {
         "tool.shape.type_sphere","tool.shape.type_box","tool.shape.type_octahedron",
@@ -96,8 +130,8 @@ public class ShapeTool implements Tool {
     @Override public String keybindId() { return null; }
     @Override public int defaultKeybind() { return 0; }
     @Override public EnumSet<AxiomPermission> requiredPermissions() { return EnumSet.of(AxiomPermission.TOOL); }
-    @Override public void writeSettings(NbtCompound tag) { palette.writeNbt(tag); }
-    @Override public void loadSettings(NbtCompound tag) { palette.readNbt(tag); }
+    @Override public void writeSettings(CompoundTag tag) { palette.writeNbt(tag); }
+    @Override public void loadSettings(CompoundTag tag) { palette.readNbt(tag); }
     private void syncGizmoList() { if (selectedIndex >= shapes.size()) selectedIndex = shapes.size() - 1; }
     private boolean needsStretch(ShapeData sd) { return sd.stretchX != 1.0f || sd.stretchY != 1.0f || sd.stretchZ != 1.0f; }
 
@@ -136,20 +170,23 @@ public class ShapeTool implements Tool {
         if (vertices == null || faces == null) return;
         Set<Long> edges = simplify ? extractPerimeterEdges(faces) : extractAllEdges(faces);
         var ps = ctx.poseStack(); var vcp = VertexConsumerProvider.shared();
-        var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
-        ps.push(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.peek();
+        var buf = vcp.begin(com.mojang.blaze3d.PrimitiveTopology.LINES, LINES_FORMAT);
+        ps.pushPose(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.last();
         for (long edge : edges) {
             int ea = (int)(edge >>> 32), eb = (int)(edge & 0xFFFFFFFFL);
             if (ea < vertices.length && eb < vertices.length) {
                 Point3d p1 = vertices[ea], p2 = vertices[eb];
-                Shapes.line(buf, entry, new Vec3d(p1.x,p1.y,p1.z), new Vec3d(p2.x,p2.y,p2.z));
+                Shapes.line(buf, entry, new Vec3(p1.x,p1.y,p1.z), new Vec3(p2.x,p2.y,p2.z));
             }
         }
-        ps.pop(); var mesh = vcp.build();
+        ps.popPose();
+        var mesh = vcp.build();
+        var drawBuf = new com.moulberry.axiom.core_rendering.AxiomDrawBuffer(com.moulberry.axiom.core_rendering.AxiomBufferUsage.STATIC_READ);
+        drawBuf.upload(mesh);
         AxiomRenderer.setLineWidthLegacy(2.0f); AxiomRenderer.setShaderColour(r,g,b,1);
-        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, mesh, false);
+        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, drawBuf);
         AxiomRenderer.setShaderColour(r,g,b,0.35f);
-        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, mesh, true);
+        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, drawBuf);
         AxiomRenderer.setLineWidthLegacy(1.0f); AxiomRenderer.setShaderColour(1,1,1,1);
     }
 
@@ -172,8 +209,8 @@ public class ShapeTool implements Tool {
 
         for (int pass = 0; pass < 2; pass++) {
             boolean selectedPass = (pass == 0);
-            var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
-            ps.push(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.peek();
+            var buf = vcp.begin(com.mojang.blaze3d.PrimitiveTopology.LINES, LINES_FORMAT);
+            ps.pushPose(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.last();
             for (long edge : edges) {
                 int a = (int)(edge >>> 32), b = (int)(edge & 0xFFFFFFFFL);
                 int sa = vertToShape.getOrDefault(a, -1), sb = vertToShape.getOrDefault(b, -1);
@@ -182,16 +219,19 @@ public class ShapeTool implements Tool {
                 if (selectedPass && !hasSelected) continue;
                 if (!selectedPass && (bothSelected || hasSelected)) continue;
                 Point3d p1 = cachedVertices[a], p2 = cachedVertices[b];
-                Shapes.line(buf, entry, new Vec3d(p1.x,p1.y,p1.z), new Vec3d(p2.x,p2.y,p2.z));
+                Shapes.line(buf, entry, new Vec3(p1.x,p1.y,p1.z), new Vec3(p2.x,p2.y,p2.z));
             }
-            ps.pop(); var mesh = vcp.build();
+            ps.popPose();
+        var mesh = vcp.build();
+        var drawBuf = new com.moulberry.axiom.core_rendering.AxiomDrawBuffer(com.moulberry.axiom.core_rendering.AxiomBufferUsage.STATIC_READ);
+        drawBuf.upload(mesh);
             AxiomRenderer.setLineWidthLegacy(2.0f);
             if (selectedPass) { AxiomRenderer.setShaderColour(0,1,0,1); }
             else { AxiomRenderer.setShaderColour(0,0.5f,0,1); }
-            AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, mesh, false);
+            AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, drawBuf);
             if (selectedPass) AxiomRenderer.setShaderColour(0,1,0,0.35f);
             else AxiomRenderer.setShaderColour(0,0.5f,0,0.35f);
-            AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, mesh, true);
+            AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, drawBuf);
         }
         AxiomRenderer.setLineWidthLegacy(1.0f); AxiomRenderer.setShaderColour(1,1,1,1);
 
@@ -202,13 +242,13 @@ public class ShapeTool implements Tool {
         }
     }
 
-    private Vec3d getGizmoCenter(int idx) {
+    private Vec3 getGizmoCenter(int idx) {
         var gizmos = gizmoList.getGizmos();
-        if (idx >= gizmos.size()) return Vec3d.ZERO;
+        if (idx >= gizmos.size()) return Vec3.ZERO;
         return ((com.moulberry.axiom.gizmo.Gizmo) gizmos.get(idx)).getInterpPosition();
     }
 
-    private MeshResult computeSingleShape(ShapeData sd, Vec3d center) {
+    private MeshResult computeSingleShape(ShapeData sd, Vec3 center) {
         double cx = center.x, cy = center.y, cz = center.z;
         MeshResult mr = switch (sd.shapeMode) {
             case 0 -> computeSphere(sd, cx, cy, cz);
@@ -291,7 +331,7 @@ public class ShapeTool implements Tool {
 
     private MeshResult computeHollowInner(MeshResult outer, float cx, float cy, float cz, int thickness) {
         Point3d[] oV = outer.vertices; int[][] oF = outer.faces;
-        Vec3d centroid = new Vec3d(cx, cy, cz);
+        Vec3 centroid = new Vec3(cx, cy, cz);
         Map<String, Integer> weldMap = new HashMap<>();
         List<Point3d> iVerts = new ArrayList<>();
         List<int[]> iFaces = new ArrayList<>();
@@ -299,9 +339,9 @@ public class ShapeTool implements Tool {
             int[] innerFace = new int[f.length];
             for (int k = 0; k < f.length; k++) {
                 int vi = f[k]; Point3d p = oV[vi];
-                Vec3d dir = new Vec3d(centroid.x - p.x, centroid.y - p.y, centroid.z - p.z);
+                Vec3 dir = new Vec3(centroid.x - p.x, centroid.y - p.y, centroid.z - p.z);
                 double len = dir.length();
-                if (len > 1e-10) dir = dir.multiply(1.0 / len);
+                if (len > 1e-10) dir = dir.scale(1.0 / len);
                 Point3d ip = new Point3d(p.x + dir.x * thickness, p.y + dir.y * thickness, p.z + dir.z * thickness);
                 String key = String.format("%.4f,%.4f,%.4f", ip.x, ip.y, ip.z);
                 Integer existing = weldMap.get(key);
@@ -509,7 +549,7 @@ public class ShapeTool implements Tool {
         computeMesh();if(cachedFaces==null||cachedVertices==null)return;if(shapes.isEmpty())return;
         VoxelizationHelper.BlockResolver r=(x,y,z,ty,fill)->palette.resolve(ty);
         int[][] triFaces = triangulate(cachedFaces);
-        VoxelizationHelper.executeVoxel(cachedVertices,triFaces,false,useSlabs,useStairs,useTrapdoors,usePistons,useWalls,usePanes,useDaylightDetectors,"ShapeTool",debug,r,undoOp);
+        VoxelizationHelper.executeVoxel(cachedVertices,triFaces,false,useSlabs,useStairs,useTrapdoors,usePistons,useWalls,usePanes,useDaylightDetectors,"ShapeTool",debug,r,null,undoOp);
     }
 
     private static int[][] triangulate(int[][] faces) {
@@ -558,7 +598,7 @@ public class ShapeTool implements Tool {
     @Override
     public UserAction.ActionResult callAction(UserAction action, Object data) {
         switch(action){case LEFT_MOUSE->{if(gizmoList.leftClick())return UserAction.ActionResult.USED_STOP;}
-        case RIGHT_MOUSE->{var hit=Tool.raycastBlock();if(hit!=null){gizmoList.addGizmo(Vec3d.ofCenter(hit.getBlockPos()));var sd=new ShapeData(selectedIndex>=0&&selectedIndex<shapes.size()?shapes.get(selectedIndex).shapeMode:0);shapes.add(sd);selectedIndex=shapes.size()-1;lastGizmoHash=0;}return UserAction.ActionResult.USED_STOP;}
+        case RIGHT_MOUSE->{var hit=Tool.raycastBlock();if(hit!=null){gizmoList.addGizmo(Vec3.atCenterOf(hit.getBlockPos()));var sd=new ShapeData(selectedIndex>=0&&selectedIndex<shapes.size()?shapes.get(selectedIndex).shapeMode:0);shapes.add(sd);selectedIndex=shapes.size()-1;lastGizmoHash=0;}return UserAction.ActionResult.USED_STOP;}
         case UNDO->{int b=gizmoList.getGizmos().size();gizmoList.undo();int a=gizmoList.getGizmos().size();if(a<b){if(shapes.size()>a){shapes.remove(a);lastGizmoHash=0;}syncGizmoList();return UserAction.ActionResult.USED_STOP;}}
         case REDO->{int b=gizmoList.getGizmos().size();gizmoList.redo();int a=gizmoList.getGizmos().size();if(a>b){if(shapes.size()<a){shapes.add(new ShapeData(0));lastGizmoHash=0;}syncGizmoList();return UserAction.ActionResult.USED_STOP;}}
         case DELETE->{if(selectedIndex>=0&&selectedIndex<shapes.size()){int gs=gizmoList.getGizmos().size();while(gizmoList.getGizmos().size()==gs)gizmoList.undo();shapes.remove(selectedIndex);lastGizmoHash=0;syncGizmoList();return UserAction.ActionResult.USED_STOP;}}
@@ -570,13 +610,13 @@ public class ShapeTool implements Tool {
     @Override public void reset() { cachedFaces=null;cachedVertices=null;lastGizmoHash=0; }
 
     private static class ShapeToolUndoOp implements AdditionalUndoOperation {
-        private final List<Vec3d> gizmoSnap; private final List<ShapeData> shapesSnap; private final int selectedIdx;
+        private final List<Vec3> gizmoSnap; private final List<ShapeData> shapesSnap; private final int selectedIdx;
         ShapeToolUndoOp(ShapeTool tool) {
             this.gizmoSnap=new ArrayList<>(); for(var g:tool.gizmoList.getGizmos())this.gizmoSnap.add(g.getInterpPosition());
             this.shapesSnap=new ArrayList<>();
             for(var s:tool.shapes){ShapeData copy=new ShapeData(s.shapeMode);copy.radius=s.radius;copy.height=s.height;copy.exponent=s.exponent;copy.innerRadius=s.innerRadius;copy.capHeight=s.capHeight;copy.baseSize=s.baseSize;copy.sides=s.sides;copy.segments=s.segments;copy.ringMajorR=s.ringMajorR;copy.ringMinorR=s.ringMinorR;copy.ringSegs=s.ringSegs;copy.ringTubeSegs=s.ringTubeSegs;copy.coneTopR=s.coneTopR;copy.coneBottomR=s.coneBottomR;copy.pitch=s.pitch;copy.yaw=s.yaw;copy.roll=s.roll;copy.stretchX=s.stretchX;copy.stretchY=s.stretchY;copy.stretchZ=s.stretchZ;copy.splitAxes=s.splitAxes;copy.hollow=s.hollow;copy.hollowThickness=s.hollowThickness;this.shapesSnap.add(copy);}
             this.selectedIdx=tool.selectedIndex;
         }
-        public void perform(){var t=ToolManager.getCurrentTool();if(t instanceof ShapeTool st){while(!st.gizmoList.getGizmos().isEmpty())st.gizmoList.undo();for(Vec3d p:gizmoSnap)st.gizmoList.addGizmo(p);st.shapes.clear();st.shapes.addAll(shapesSnap);st.selectedIndex=selectedIdx;st.lastGizmoHash=0;st.cachedFaces=null;st.cachedVertices=null;}}
+        public void perform(){var t=ToolManager.getCurrentTool();if(t instanceof ShapeTool st){while(!st.gizmoList.getGizmos().isEmpty())st.gizmoList.undo();for(Vec3 p:gizmoSnap)st.gizmoList.addGizmo(p);st.shapes.clear();st.shapes.addAll(shapesSnap);st.selectedIndex=selectedIdx;st.lastGizmoHash=0;st.cachedFaces=null;st.cachedVertices=null;}}
     }
 }
