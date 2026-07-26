@@ -1,16 +1,32 @@
 package com.morescript.tools.shared;
 
 import com.github.quickhull3d.Point3d;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderPipelines;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.AxiomWorldRenderContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.Shapes;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.math.Vec3d;
 import java.util.*;
 
 public final class WireframeUtils {
+    private static final com.mojang.blaze3d.vertex.VertexFormat LINES_FORMAT = net.minecraft.client.render.VertexFormats.POSITION_COLOR_NORMAL;
 
     public static long encodeEdge(int a, int b) {
         return a < b ? ((long) a << 32) | (b & 0xFFFFFFFFL) : ((long) b << 32) | (a & 0xFFFFFFFFL);
@@ -38,7 +54,7 @@ public final class WireframeUtils {
         float or, float og, float ob, float tr, float tg, float tb, float ta) {
         var ps = ctx.poseStack();
         var vcp = VertexConsumerProvider.shared();
-        var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
+        var buf = vcp.begin(com.mojang.blaze3d.vertex.VertexFormat.DrawMode.LINES, LINES_FORMAT);
         ps.push();
         ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z);
         var entry = ps.peek();
