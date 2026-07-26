@@ -158,10 +158,10 @@ public final class VoxelBlockStates {
         BlockState[] states = new BlockState[15];
         for (int i = 0; i < 15; i++) {
             states[i] = Blocks.ANDESITE_WALL.getDefaultState()
-                .with(WallBlock.EAST_SHAPE, pats[i][0] ? WallShape.TALL : WallShape.NONE)
-                .with(WallBlock.WEST_SHAPE, pats[i][1] ? WallShape.TALL : WallShape.NONE)
-                .with(WallBlock.NORTH_SHAPE, pats[i][2] ? WallShape.TALL : WallShape.NONE)
-                .with(WallBlock.SOUTH_SHAPE, pats[i][3] ? WallShape.TALL : WallShape.NONE)
+                .with(WallBlock.EAST_WALL_SHAPE, pats[i][0] ? WallShape.TALL : WallShape.NONE)
+                .with(WallBlock.WEST_WALL_SHAPE, pats[i][1] ? WallShape.TALL : WallShape.NONE)
+                .with(WallBlock.NORTH_WALL_SHAPE, pats[i][2] ? WallShape.TALL : WallShape.NONE)
+                .with(WallBlock.SOUTH_WALL_SHAPE, pats[i][3] ? WallShape.TALL : WallShape.NONE)
                 .with(WallBlock.UP, false);
         }
         return states;

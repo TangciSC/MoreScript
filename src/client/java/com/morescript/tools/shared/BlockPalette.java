@@ -137,9 +137,9 @@ public final class BlockPalette {
 
     public void readNbt(NbtCompound tag) {
         if (!tag.contains(NBT_KEY)) return;
-        NbtCompound palette = tag.getCompound(NBT_KEY);
+        NbtCompound palette = tag.getCompoundOrEmpty(NBT_KEY);
         for (int i = 0; i < SLOT_COUNT; i++) {
-            String s = palette.getString("slot" + i);
+            String s = palette.getString("slot" + i, "");
             if (s.isEmpty()) continue;
             try {
                 CustomBlockState cbs = ServerCustomBlocks.deserialize(s);

@@ -2,16 +2,49 @@ package com.morescript.tools;
 
 import java.util.*;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.UserAction;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderPipelines;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.AxiomWorldRenderContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.Shapes;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.restrictions.AxiomPermission;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.Tool;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.ToolManager;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.modelling.GizmoList;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 
 import com.github.quickhull3d.Point3d;
@@ -29,6 +62,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Vec3d;
 
 public class ModellingTool implements Tool {
+    private static final com.mojang.blaze3d.vertex.VertexFormat LINES_FORMAT = com.mojang.blaze3d.vertex.VertexFormat.builder().add("Position", com.mojang.blaze3d.vertex.VertexFormatElement.POSITION).add("Color", com.mojang.blaze3d.vertex.VertexFormatElement.COLOR).add("Normal", com.mojang.blaze3d.vertex.VertexFormatElement.NORMAL).add("LineWidth", com.mojang.blaze3d.vertex.VertexFormatElement.LINE_WIDTH).build();
 
     enum Mode { FLAT, CATMULL_ROM, BEZIER, CONVEX, SURFACE, TRI_STRIP, TRI_FAN }
 
@@ -108,7 +142,7 @@ public class ModellingTool implements Tool {
 
         var ps = ctx.poseStack();
         var vcp = VertexConsumerProvider.shared();
-        var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
+        var buf = vcp.begin(com.mojang.blaze3d.vertex.VertexFormat.DrawMode.LINES, LINES_FORMAT);
         ps.push();
         ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z);
         var entry = ps.peek();

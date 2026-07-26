@@ -146,7 +146,7 @@ public final class BlockColorPalette {
     private static Integer averageTextureColor(BlockState state) {
         try {
             MinecraftClient mc = MinecraftClient.getInstance();
-            Sprite sprite = mc.getBlockRenderManager().getModel(state).getParticleSprite();
+            Sprite sprite = mc.getBlockRenderManager().getModel(state).particleSprite();
             Identifier sid = sprite.getContents().getId();
             if (sid.getPath().contains("missingno")) return null;
             Identifier tex = Identifier.of(sid.getNamespace(), "textures/" + sid.getPath() + ".png");
