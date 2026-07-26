@@ -2,16 +2,49 @@ package com.morescript.tools;
 
 import java.util.*;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.UserAction;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderPipelines;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.AxiomWorldRenderContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.Shapes;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.restrictions.AxiomPermission;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.Tool;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.ToolManager;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.tools.modelling.GizmoList;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 
 import com.github.quickhull3d.Point3d;
@@ -30,6 +63,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Vec3d;
 
 public class ShapeTool implements Tool {
+    private static final com.mojang.blaze3d.vertex.VertexFormat LINES_FORMAT = net.minecraft.client.render.VertexFormats.POSITION_COLOR_NORMAL;
 
     public static final String[] SHAPE_NAMES = {
         "tool.shape.type_sphere","tool.shape.type_box","tool.shape.type_octahedron",
@@ -136,7 +170,7 @@ public class ShapeTool implements Tool {
         if (vertices == null || faces == null) return;
         Set<Long> edges = simplify ? extractPerimeterEdges(faces) : extractAllEdges(faces);
         var ps = ctx.poseStack(); var vcp = VertexConsumerProvider.shared();
-        var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
+        var buf = vcp.begin(com.mojang.blaze3d.vertex.VertexFormat.DrawMode.LINES, LINES_FORMAT);
         ps.push(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.peek();
         for (long edge : edges) {
             int ea = (int)(edge >>> 32), eb = (int)(edge & 0xFFFFFFFFL);
@@ -172,7 +206,7 @@ public class ShapeTool implements Tool {
 
         for (int pass = 0; pass < 2; pass++) {
             boolean selectedPass = (pass == 0);
-            var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
+            var buf = vcp.begin(com.mojang.blaze3d.vertex.VertexFormat.DrawMode.LINES, LINES_FORMAT);
             ps.push(); ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z); var entry = ps.peek();
             for (long edge : edges) {
                 int a = (int)(edge >>> 32), b = (int)(edge & 0xFFFFFFFFL);

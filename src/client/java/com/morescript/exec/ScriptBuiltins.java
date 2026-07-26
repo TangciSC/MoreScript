@@ -223,7 +223,7 @@ public final class ScriptBuiltins {
     public static void registerPlayerVars(Globals globals) {
         var player = MinecraftClient.getInstance().player;
         if (player != null) {
-            var pos = player.getPos();
+            var pos = player.getLerpedPos(1.0f);
             globals.set("player_x", LuaValue.valueOf(pos.x));
             globals.set("player_y", LuaValue.valueOf(pos.y));
             globals.set("player_z", LuaValue.valueOf(pos.z));
