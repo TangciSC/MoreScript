@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.16.2'
+    id 'fabric-loom' version '1.17-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -30,7 +30,7 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    modCompileOnly files("run/mods/Axiom-5.4.2-for-MC1.21.4.jar")
+    modCompileOnly files("run/mods/Axiom-5.4.2-for-MC1.21.1.jar")
     def remappedAxiom = fileTree(dir: ".gradle/loom-cache/remapped_mods/remapped/unspecified", include: "**/Axiom-*.jar")
     clientCompileOnly remappedAxiom
     clientCompileOnly files("libs/axiomclientapi.jar")
@@ -41,7 +41,6 @@ processResources {
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
     filteringCharset "UTF-8"
-
     from('rust/target/release') {
         include '*.dll', '*.so', '*.dylib'
         into 'native'
