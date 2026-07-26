@@ -2,9 +2,9 @@ package com.morescript.exec;
 
 import com.moulberry.axiom.render.regions.ChunkedBlockRegion;
 import com.moulberry.axiom.utils.RegionHelper;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
 
 public class ScriptStagingRegion {
 
@@ -25,7 +25,7 @@ public class ScriptStagingRegion {
     }
 
     public void stageBlock(int x, int y, int z, int blockId) {
-        BlockState st = Block.getStateFromRawId(blockId);
+        BlockState st = Block.stateById(blockId);
         if (st != null) region.addBlock(x, y, z, st);
     }
 

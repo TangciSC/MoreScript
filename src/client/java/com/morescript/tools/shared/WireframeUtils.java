@@ -1,16 +1,32 @@
 package com.morescript.tools.shared;
 
 import com.github.quickhull3d.Point3d;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderPipelines;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.core_rendering.AxiomRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.AxiomWorldRenderContext;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.Shapes;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import com.moulberry.axiom.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.util.math.Vec3d;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 public final class WireframeUtils {
+    private static final com.mojang.blaze3d.vertex.VertexFormat LINES_FORMAT = com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
 
     public static long encodeEdge(int a, int b) {
         return a < b ? ((long) a << 32) | (b & 0xFFFFFFFFL) : ((long) b << 32) | (a & 0xFFFFFFFFL);
@@ -38,26 +54,26 @@ public final class WireframeUtils {
         float or, float og, float ob, float tr, float tg, float tb, float ta) {
         var ps = ctx.poseStack();
         var vcp = VertexConsumerProvider.shared();
-        var buf = vcp.begin(net.minecraft.client.render.VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.LINES);
-        ps.push();
+        var buf = vcp.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.LINES, LINES_FORMAT);
+        ps.pushPose();
         ps.translate(-ctx.position().x, -ctx.position().y, -ctx.position().z);
-        var entry = ps.peek();
+        var entry = ps.last();
 
         for (long edge : edges) {
             int a = (int) (edge >>> 32);
             int d = (int) (edge & 0xFFFFFFFFL);
             Point3d p1 = verts[a];
             Point3d p2 = verts[d];
-            Shapes.line(buf, entry, new Vec3d(p1.x, p1.y, p1.z), new Vec3d(p2.x, p2.y, p2.z));
+            Shapes.line(buf, entry, new Vec3(p1.x, p1.y, p1.z), new Vec3(p2.x, p2.y, p2.z));
         }
 
-        ps.pop();
+        ps.popPose();
         var mesh = vcp.build();
         AxiomRenderer.setLineWidthLegacy(2.0f);
         AxiomRenderer.setShaderColour(or, og, ob, 1);
         AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_WITHOUT_WRITE_DEPTH, null, mesh, false);
         AxiomRenderer.setShaderColour(tr, tg, tb, ta);
-        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, mesh, true);
+        AxiomRenderer.renderPipeline(AxiomRenderPipelines.LINES_IGNORE_DEPTH, null, mesh, false);
         AxiomRenderer.setLineWidthLegacy(1.0f);
         AxiomRenderer.setShaderColour(1, 1, 1, 1);
     }

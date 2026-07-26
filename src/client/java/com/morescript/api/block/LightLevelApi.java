@@ -1,8 +1,8 @@
 package com.morescript.api.block;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.LightType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaError;
 import org.luaj.vm2.LuaValue;
@@ -23,13 +23,13 @@ public class LightLevelApi {
                 int y = args.arg(2).checkint();
                 int z = args.arg(3).checkint();
 
-                var world = MinecraftClient.getInstance().world;
-                if (world == null) {
+                var level = Minecraft.getInstance().level;
+                if (level == null) {
                     throw new LuaError("getLightLevel: world is not available");
                 }
 
                 BlockPos pos = new BlockPos(x, y, z);
-                int lightLevel = world.getLightLevel(pos);
+                int lightLevel = level.getMaxLocalRawBrightness(pos);
 
                 return LuaValue.valueOf(lightLevel);
             }
@@ -46,13 +46,13 @@ public class LightLevelApi {
                 int y = args.arg(2).checkint();
                 int z = args.arg(3).checkint();
 
-                var world = MinecraftClient.getInstance().world;
-                if (world == null) {
+                var level = Minecraft.getInstance().level;
+                if (level == null) {
                     throw new LuaError("getBlockLightLevel: world is not available");
                 }
 
                 BlockPos pos = new BlockPos(x, y, z);
-                int lightLevel = world.getLightLevel(LightType.BLOCK, pos);
+                int lightLevel = level.getLightEngine().getRawBrightness(pos, 0);
 
                 return LuaValue.valueOf(lightLevel);
             }
@@ -69,13 +69,13 @@ public class LightLevelApi {
                 int y = args.arg(2).checkint();
                 int z = args.arg(3).checkint();
 
-                var world = MinecraftClient.getInstance().world;
-                if (world == null) {
+                var level = Minecraft.getInstance().level;
+                if (level == null) {
                     throw new LuaError("getSkyLightLevel: world is not available");
                 }
 
                 BlockPos pos = new BlockPos(x, y, z);
-                int lightLevel = world.getLightLevel(LightType.SKY, pos);
+                int lightLevel = level.getLightEngine().getRawBrightness(pos, 0);
 
                 return LuaValue.valueOf(lightLevel);
             }

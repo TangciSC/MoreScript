@@ -6,11 +6,11 @@ import com.moulberry.axiom.custom_blocks.ServerCustomBlocks;
 import com.moulberry.axiom.editor.EditorUI;
 import com.moulberry.axiom.editor.widgets.BlockStateWidget;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.state.property.Property;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.state.properties.Property;
 
 import imgui.moulberry92.ImGui;
 
@@ -34,7 +34,7 @@ public final class BlockPalette {
 
     private static final Block[] DEFAULT_BLOCKS = {
         Blocks.STONE, Blocks.STONE_SLAB, Blocks.STONE_STAIRS, Blocks.IRON_TRAPDOOR,
-        Blocks.PISTON, Blocks.ANDESITE_WALL, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE,
+        Blocks.PISTON, Blocks.COBBLESTONE_WALL, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE,
         Blocks.DAYLIGHT_DETECTOR
     };
 
@@ -70,7 +70,20 @@ public final class BlockPalette {
             CustomBlockState cbs = widgets[slot].getBlockState();
             if (cbs != null) return cbs.getVanillaState();
         } catch (Exception ignored) {}
-        return DEFAULT_BLOCKS[slot].getDefaultState();
+        return DEFAULT_BLOCKS[slot].defaultBlockState();
+    }
+
+    public CompoundTag getNbtForSlot(int slot) {
+        try {
+            CustomBlockState cbs = widgets[slot].getBlockState();
+            if (cbs == null) return null;
+            String s = ServerCustomBlocks.serialize(cbs);
+            int tagIndex = s.indexOf('{');
+            if (tagIndex > 0) {
+                return net.minecraft.nbt.TagParser.parseCompoundFully(s.substring(tagIndex));
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 
     /**
@@ -90,9 +103,9 @@ public final class BlockPalette {
     public static BlockState copyProperties(BlockState from, BlockState to) {
         BlockState result = to;
         for (Property<?> prop : from.getProperties()) {
-            if (result.contains(prop)) {
+            if (result.hasProperty(prop)) {
                 try {
-                    result = result.with((Property) prop, (Comparable) from.get(prop));
+                    result = result.setValue((Property) prop, (Comparable) from.getValue(prop));
                 } catch (Exception ignored) {}
             }
         }
@@ -124,8 +137,8 @@ public final class BlockPalette {
         }
     }
 
-    public void writeNbt(NbtCompound tag) {
-        NbtCompound palette = new NbtCompound();
+    public void writeNbt(CompoundTag tag) {
+        CompoundTag palette = new CompoundTag();
         for (int i = 0; i < SLOT_COUNT; i++) {
             try {
                 CustomBlockState cbs = widgets[i].getBlockState();
@@ -135,11 +148,11 @@ public final class BlockPalette {
         tag.put(NBT_KEY, palette);
     }
 
-    public void readNbt(NbtCompound tag) {
+    public void readNbt(CompoundTag tag) {
         if (!tag.contains(NBT_KEY)) return;
-        NbtCompound palette = tag.getCompound(NBT_KEY);
+        CompoundTag palette = tag.getCompoundOrEmpty(NBT_KEY);
         for (int i = 0; i < SLOT_COUNT; i++) {
-            String s = palette.getString("slot" + i);
+            String s = palette.getString("slot" + i).orElse("");
             if (s.isEmpty()) continue;
             try {
                 CustomBlockState cbs = ServerCustomBlocks.deserialize(s);

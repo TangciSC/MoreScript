@@ -4,11 +4,11 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.HashSet;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.state.property.Property;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.core.BlockPos;
 
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaError;
@@ -86,12 +86,12 @@ public class BlockApi {
                 int z = args.arg(3).checkint();
                 int blockId = args.arg(4).checkint();
 
-                var world = MinecraftClient.getInstance().world;
+                var world = Minecraft.getInstance().level;
                 if (world == null) {
                     throw new LuaError("inferStairState: world is not available");
                 }
 
-                Block targetBlock = Block.getStateFromRawId(blockId).getBlock();
+                Block targetBlock = Block.stateById(blockId).getBlock();
 
                 var posN  = new BlockPos(x,     y, z - 1);
                 var posS  = new BlockPos(x,     y, z + 1);
@@ -147,15 +147,15 @@ public class BlockApi {
                 var t = new LuaTable();
 
                 try {
-                    BlockState state = Block.getStateFromRawId(blockId);
+                    BlockState state = Block.stateById(blockId);
                     if (state == null || state.isAir()) {
                         return t;
                     }
-                    Collection<net.minecraft.state.property.Property<?>> properties = state.getProperties();
-                    for (net.minecraft.state.property.Property<?> prop : properties) {
+                    Collection<net.minecraft.world.level.block.state.properties.Property<?>> properties = state.getProperties();
+                    for (net.minecraft.world.level.block.state.properties.Property<?> prop : properties) {
                         var values = new LuaTable();
                         int i = 1;
-                        for (Object val : prop.getValues()) {
+                        for (Object val : prop.getPossibleValues()) {
                             values.set(LuaValue.valueOf(i++), LuaValue.valueOf(val.toString().toLowerCase()));
                         }
                         t.set(LuaValue.valueOf(prop.getName()), values);
@@ -175,7 +175,7 @@ public class BlockApi {
                     throw new LuaError("withBlockProperties requires 2 arguments: blockId, props");
                 }
                 int id = args.arg(1).checkint();
-                BlockState st = Block.getStateFromRawId(id);
+                BlockState st = Block.stateById(id);
                 if (st == null) return LuaValue.valueOf(id);
                 var propsTable = args.arg(2).checktable();
 
@@ -187,14 +187,14 @@ public class BlockApi {
                     String raw = n.arg(2).tojstring();
                     for (Property p : st.getProperties()) {
                         if (p.getName().equals(k.tojstring())) {
-                            Comparable v = (Comparable) p.parse(raw).orElse(null);
-                            if (v != null) st = (BlockState) st.with(p, v);
+                            Comparable v = (Comparable) p.getValue(raw).orElse(null);
+                            if (v != null) st = (BlockState) st.setValue(p, v);
                             break;
                         }
                     }
                 }
 
-                return LuaValue.valueOf(Block.getRawIdFromState(st));
+                return LuaValue.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(st.getBlock()));
             }
         });
 
@@ -270,7 +270,7 @@ public class BlockApi {
                 int y = args.arg(2).checkint();
                 int z = args.arg(3).checkint();
 
-                var world = MinecraftClient.getInstance().world;
+                var world = Minecraft.getInstance().level;
                 if (world == null) {
                     throw new LuaError("getBlockProperties: world is not available");
                 }
@@ -280,7 +280,7 @@ public class BlockApi {
 
                 for (var prop : state.getProperties()) {
                     String name = prop.getName();
-                    Object val = state.get(prop);
+                    Object val = state.getValue(prop);
                     if (val != null) {
                         t.set(LuaValue.valueOf(name), LuaValue.valueOf(val.toString().toLowerCase()));
                     }

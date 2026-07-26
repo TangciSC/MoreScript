@@ -3,15 +3,15 @@ package com.morescript.exec;
 import com.morescript.api.color.ColorUtil;
 import com.morescript.api.noise.basic.BasicNoiseApi;
 import com.moulberry.axiom.block_maps.BlockColourMap;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.state.property.Property;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaError;
 import org.luaj.vm2.LuaTable;
@@ -27,10 +27,10 @@ public final class ScriptBuiltins {
 
     private static LuaTable buildBlocksTable() {
         var table = new LuaTable();
-        for (Block block : net.minecraft.registry.Registries.BLOCK) {
-            Identifier id = net.minecraft.registry.Registries.BLOCK.getId(block);
+        for (Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
             if (id == null) continue;
-            int rawId = Block.getRawIdFromState(block.getDefaultState());
+            int rawId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(block);
             table.set(LuaValue.valueOf(id.getPath()), LuaValue.valueOf(rawId));
         }
         return table;
@@ -42,8 +42,8 @@ public final class ScriptBuiltins {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static BlockState applyProperty(BlockState st, Property prop, String value) {
-        Comparable v = (Comparable) prop.parse(value).orElse(null);
-        if (v != null) return st.with(prop, v);
+        Comparable v = (Comparable) prop.getValue(value).orElse(null);
+        if (v != null) return st.setValue(prop, v);
         return st;
     }
 
@@ -57,12 +57,12 @@ public final class ScriptBuiltins {
                 var pos = new BlockPos(x, y, z);
                 var staged = staging.getStaged(pos);
                 if (staged != null) {
-                    return LuaValue.valueOf(Block.getRawIdFromState(staged.getBlock().getDefaultState()));
+                    return LuaValue.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(staged.getBlock()));
                 }
-                var world = MinecraftClient.getInstance().world;
+                var world = Minecraft.getInstance().level;
                 if (world == null) return LuaValue.valueOf(0);
                 var state = world.getBlockState(pos);
-                return LuaValue.valueOf(Block.getRawIdFromState(state.getBlock().getDefaultState()));
+                return LuaValue.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(state.getBlock()));
             }
         });
 
@@ -75,11 +75,11 @@ public final class ScriptBuiltins {
                 var pos = new BlockPos(x, y, z);
                 var staged = staging.getStaged(pos);
                 if (staged != null) {
-                    return LuaValue.valueOf(Block.getRawIdFromState(staged));
+                    return LuaValue.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(staged.getBlock()));
                 }
-                var world = MinecraftClient.getInstance().world;
+                var world = Minecraft.getInstance().level;
                 if (world == null) return LuaValue.valueOf(0);
-                return LuaValue.valueOf(Block.getRawIdFromState(world.getBlockState(pos)));
+                return LuaValue.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(world.getBlockState(pos).getBlock()));
             }
         });
 
@@ -97,14 +97,14 @@ public final class ScriptBuiltins {
             public Varargs invoke(Varargs args) {
                 int id = args.arg(1).checkint();
                 String raw = args.arg(2).checkjstring();
-                BlockState st = Block.getStateFromRawId(id);
+                BlockState st = Block.stateById(id);
                 if (st == null) return LuaValue.valueOf(id);
                 String[] parts = raw.split("=", 2);
                 if (parts.length != 2) return LuaValue.valueOf(id);
                 for (Property<?> p : st.getProperties()) {
                     if (p.getName().equals(parts[0])) {
                         BlockState next = applyProperty(st, p, parts[1]);
-                        return LuaValue.valueOf(Block.getRawIdFromState(next));
+                        return LuaValue.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(next.getBlock()));
                     }
                 }
                 return LuaValue.valueOf(id);
@@ -116,16 +116,16 @@ public final class ScriptBuiltins {
             public Varargs invoke(Varargs args) {
                 int x = args.arg(1).checkint();
                 int z = args.arg(2).checkint();
-                var world = MinecraftClient.getInstance().world;
+                var world = Minecraft.getInstance().level;
                 if (world == null) return LuaValue.valueOf(-64);
-                return LuaValue.valueOf(world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z));
+                return LuaValue.valueOf(world.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
             }
         });
 
         globals.set("isSolid", new VarArgFunction() {
             @Override
             public Varargs invoke(Varargs args) {
-                BlockState st = Block.getStateFromRawId(args.arg(1).checkint());
+                BlockState st = Block.stateById(args.arg(1).checkint());
                 return LuaValue.valueOf(st != null && st.isSolid());
             }
         });
@@ -135,18 +135,18 @@ public final class ScriptBuiltins {
             public Varargs invoke(Varargs args) {
                 int id = args.arg(1).checkint();
                 String tag = args.arg(2).checkjstring();
-                BlockState st = Block.getStateFromRawId(id);
+                BlockState st = Block.stateById(id);
                 if (st == null) return LuaValue.valueOf(false);
-                TagKey<Block> key = TagKey.of(RegistryKeys.BLOCK, Identifier.tryParse(tag));
+                TagKey<Block> key = TagKey.create(Registries.BLOCK, Identifier.tryParse(tag));
                 if (key == null) return LuaValue.valueOf(false);
-                return LuaValue.valueOf(st.isIn(key));
+                return LuaValue.valueOf(st.is(key));
             }
         });
 
         globals.set("getBlockRGB", new VarArgFunction() {
             @Override
             public Varargs invoke(Varargs args) {
-                BlockState st = Block.getStateFromRawId(args.arg(1).checkint());
+                BlockState st = Block.stateById(args.arg(1).checkint());
                 if (st == null || st.isAir()) return LuaValue.NIL;
                 var lab = BlockColourMap.getLab(st.getBlock());
                 if (lab == null) return LuaValue.NIL;
@@ -164,7 +164,7 @@ public final class ScriptBuiltins {
                 var lab = ColorUtil.rgbToLab(rgb);
                 var results = BlockColourMap.getNearestLabN(lab.x, lab.y, lab.z, index, flags);
                 if (results.isEmpty()) return LuaValue.valueOf(0);
-                return LuaValue.valueOf(Block.getRawIdFromState(results.get(results.size() - 1)));
+                return LuaValue.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(results.get(results.size() - 1).getBlock()));
             }
         });
 
@@ -173,11 +173,11 @@ public final class ScriptBuiltins {
             public Varargs invoke(Varargs args) {
                 int id = args.arg(1).checkint();
                 String propName = args.arg(2).checkjstring();
-                BlockState st = Block.getStateFromRawId(id);
+                BlockState st = Block.stateById(id);
                 if (st == null) return LuaValue.NIL;
                 for (Property<?> p : st.getProperties()) {
                     if (p.getName().equals(propName)) {
-                        return LuaValue.valueOf(st.get(p).toString());
+                        return LuaValue.valueOf(st.getValue(p).toString());
                     }
                 }
                 return LuaValue.NIL;
@@ -221,14 +221,14 @@ public final class ScriptBuiltins {
     }
 
     public static void registerPlayerVars(Globals globals) {
-        var player = MinecraftClient.getInstance().player;
+        var player = Minecraft.getInstance().player;
         if (player != null) {
-            var pos = player.getPos();
+            var pos = player.getPosition(1.0f);
             globals.set("player_x", LuaValue.valueOf(pos.x));
             globals.set("player_y", LuaValue.valueOf(pos.y));
             globals.set("player_z", LuaValue.valueOf(pos.z));
-            globals.set("player_yaw", LuaValue.valueOf(player.getYaw()));
-            globals.set("player_pitch", LuaValue.valueOf(player.getPitch()));
+            globals.set("player_yaw", LuaValue.valueOf(player.getXRot()));
+            globals.set("player_pitch", LuaValue.valueOf(player.getYRot()));
         } else {
             globals.set("player_x", LuaValue.valueOf(0));
             globals.set("player_y", LuaValue.valueOf(0));
@@ -238,7 +238,7 @@ public final class ScriptBuiltins {
         }
         try {
             globals.set("activeBlockState", LuaValue.valueOf(
-                Block.getRawIdFromState(com.moulberry.axiom.tools.Tool.getActiveBlock())));
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(com.moulberry.axiom.tools.Tool.getActiveBlock().getBlock())));
         } catch (Throwable t) {
             globals.set("activeBlockState", LuaValue.valueOf(0));
         }

@@ -31,7 +31,7 @@ public final class ColorUtil {
         return (ri << 16) | (gi << 8) | bi;
     }
 
-    public static net.minecraft.util.math.Vec3d rgbToLab(int rgb) {
+    public static net.minecraft.world.phys.Vec3 rgbToLab(int rgb) {
         double r = ((rgb >> 16) & 0xFF) / 255.0;
         double g = ((rgb >> 8) & 0xFF) / 255.0;
         double b = (rgb & 0xFF) / 255.0;
@@ -46,6 +46,6 @@ public final class ColorUtil {
         double fx = (x > 0.008856) ? Math.cbrt(x) : 7.787 * x + 16.0 / 116;
         double fy = (y > 0.008856) ? Math.cbrt(y) : 7.787 * y + 16.0 / 116;
         double fz = (z > 0.008856) ? Math.cbrt(z) : 7.787 * z + 16.0 / 116;
-        return new net.minecraft.util.math.Vec3d(116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz));
+        return new net.minecraft.world.phys.Vec3(116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz));
     }
 }

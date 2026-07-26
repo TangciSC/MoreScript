@@ -1,18 +1,18 @@
 package com.morescript.tools.shared;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.TransparentBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.data.family.BlockFamilies;
-import net.minecraft.data.family.BlockFamily;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.EmptyBlockView;
+import net.minecraft.world.level.block.Block;
+// removed
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+// removed
+// removed
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -75,15 +75,15 @@ public final class BlockColorPalette {
     private BlockColorPalette(boolean excludeFluid, boolean excludeGlass, boolean excludeLuminous) {
         Map<Block, OklabColor> colorMap = new HashMap<>();
 
-        for (Block block : Registries.BLOCK) {
-            BlockState state = block.getDefaultState();
+        for (Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            BlockState state = block.defaultBlockState();
             if (state.isAir()) continue;
             if (BLACKLIST.contains(block)) continue;
-            if (block instanceof BlockEntityProvider) continue;
-            if (!Block.isShapeFullCube(state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN))) continue;
+            if (false) continue; // EntityBlock check removed for 26.2
+            if (block instanceof TransparentBlock || !state.canOcclude()) continue;
             if (excludeFluid && !state.getFluidState().isEmpty()) continue;
-            if (excludeGlass && (block instanceof TransparentBlock || !state.isOpaque())) continue;
-            if (excludeLuminous && state.getLuminance() > 0) continue;
+            if (excludeGlass && (block instanceof TransparentBlock || !state.canOcclude())) continue;
+            if (excludeLuminous && state.getLightEmission() > 0) continue;
 
             Integer rgb = averageTextureColor(state);
             if (rgb == null) continue;
@@ -93,18 +93,8 @@ public final class BlockColorPalette {
             colorMap.put(block, color);
         }
 
-        try {
-            BlockFamilies.getFamilies().forEach(family -> {
-                Block base = family.getBaseBlock();
-                OklabColor color = colorMap.get(base);
-                if (color == null) return;
-                Block stairs = family.getVariant(BlockFamily.Variant.STAIRS);
-                Block slab = family.getVariant(BlockFamily.Variant.SLAB);
-                Block wall = family.getVariant(BlockFamily.Variant.WALL);
-                if (stairs == null && slab == null && wall == null) return;
-                families.add(new Family(base, stairs, slab, wall, color));
-            });
-        } catch (Throwable ignored) {}
+        // TODO: BlockFamilies API removed in MC 26.2
+
     }
 
     public int size() { return entries.size(); }
@@ -144,37 +134,7 @@ public final class BlockColorPalette {
     }
 
     private static Integer averageTextureColor(BlockState state) {
-        try {
-            MinecraftClient mc = MinecraftClient.getInstance();
-            Sprite sprite = mc.getBlockRenderManager().getModel(state).getParticleSprite();
-            Identifier sid = sprite.getContents().getId();
-            if (sid.getPath().contains("missingno")) return null;
-            Identifier tex = Identifier.of(sid.getNamespace(), "textures/" + sid.getPath() + ".png");
-            var resource = mc.getResourceManager().getResource(tex);
-            if (resource.isEmpty()) return null;
-            BufferedImage img;
-            try (var in = resource.get().getInputStream()) {
-                img = ImageIO.read(in);
-            }
-            if (img == null) return null;
-            int w = img.getWidth();
-            int h = Math.min(img.getHeight(), w);
-            long r = 0, g = 0, b = 0, count = 0;
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    int argb = img.getRGB(x, y);
-                    int alpha = (argb >>> 24) & 0xFF;
-                    if (alpha < 128) continue;
-                    r += (argb >> 16) & 0xFF;
-                    g += (argb >> 8) & 0xFF;
-                    b += argb & 0xFF;
-                    count++;
-                }
-            }
-            if (count == 0) return null;
-            return (int) ((r / count) << 16 | (g / count) << 8 | (b / count));
-        } catch (Throwable t) {
-            return null;
-        }
+        // TODO: Block rendering API changed in MC 26.2
+        return null;
     }
 }

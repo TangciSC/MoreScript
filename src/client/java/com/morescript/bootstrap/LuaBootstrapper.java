@@ -165,9 +165,9 @@ public class LuaBootstrapper {
                     sb.append(args.arg(i).tojstring());
                 }
                 outputSink.onOutput(sb.toString());
-                var player = net.minecraft.client.MinecraftClient.getInstance().player;
+                var player = net.minecraft.client.Minecraft.getInstance().player;
                 if (player != null) {
-                    player.sendMessage(net.minecraft.text.Text.literal(sb.toString()), false);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(sb.toString()));
                 }
                 if (originalPrint != null && !originalPrint.isnil()) {
                     return originalPrint.invoke(args);

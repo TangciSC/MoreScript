@@ -7,9 +7,17 @@ import com.morescript.ide.MoreScriptConfig;
 import com.morescript.ide.MoreScriptIDE;
 import com.moulberry.axiom.render.regions.ChunkedBlockRegion;
 import com.moulberry.axiom.utils.RegionHelper;
+import com.moulberry.axiom.world_modification.CompressedBlockEntity;
 import com.moulberry.axiom.world_modification.undo.AdditionalUndoOperation;
 
-import net.minecraft.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+
+import java.io.ByteArrayOutputStream;
 
 public final class VoxelizationHelper {
 
@@ -67,7 +75,7 @@ public final class VoxelizationHelper {
         return executeVoxel(cachedVertices, cachedFaces, convex,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
             useDaylightDetectors,
-            toolName, out, resolver);
+            toolName, out, resolver, palette, null);
     }
 
     public static int[] executeVoxel(
@@ -80,7 +88,7 @@ public final class VoxelizationHelper {
     ) {
         return executeVoxel(cachedVertices, cachedFaces, convex,
             useSlabs, useStairs, useTrapdoors, usePistons, useWalls, usePanes,
-            useDaylightDetectors, toolName, out, resolver, null);
+            useDaylightDetectors, toolName, out, resolver, null, null);
     }
 
     public static int[] executeVoxel(
@@ -90,6 +98,7 @@ public final class VoxelizationHelper {
         boolean usePistons, boolean useWalls, boolean usePanes,
         boolean useDaylightDetectors,
         String toolName, Result out, BlockResolver resolver,
+        BlockPalette palette,
         AdditionalUndoOperation additionalUndoOp
     ) {
         double[] verts = new double[cachedVertices.length * 3];
@@ -149,6 +158,8 @@ public final class VoxelizationHelper {
         if (result.length == 9) return null;
 
         ChunkedBlockRegion region = new ChunkedBlockRegion();
+        Long2ObjectMap<CompressedBlockEntity> nbtMap = null;
+        ByteArrayOutputStream nbtBaos = null;
         for (int i = 9; i < result.length; i += BLOCK_STRIDE) {
             int x = result[i], y = result[i + 1], z = result[i + 2];
             int ty = result[i + 3];
@@ -157,13 +168,22 @@ public final class VoxelizationHelper {
                 ? resolver.resolve(x, y, z, ty, fill)
                 : VoxelBlockStates.lookup(ty);
             if (st != null) region.addBlock(x, y, z, st);
+            if (palette != null) {
+                CompoundTag tag = palette.getNbtForSlot(BlockPalette.slotForType(ty));
+                if (tag != null) {
+                    if (nbtMap == null) nbtMap = new Long2ObjectOpenHashMap<>();
+                    if (nbtBaos == null) nbtBaos = new ByteArrayOutputStream();
+                    nbtBaos.reset();
+                    nbtMap.put(BlockPos.asLong(x, y, z), CompressedBlockEntity.compress(tag, nbtBaos));
+                }
+            }
         }
 
         if (result[8] > 0) {
             if (additionalUndoOp != null) {
-                RegionHelper.pushBlockRegionChange(region, null, I18n.get("history.placed_blocks", result[8]), 0, additionalUndoOp);
+                RegionHelper.pushBlockRegionChange(region, nbtMap, null, result[8], additionalUndoOp);
             } else {
-                RegionHelper.pushBlockRegionChange(region, I18n.get("history.placed_blocks", result[8]));
+                RegionHelper.pushBlockRegionChange(region, nbtMap, I18n.get("history.placed_blocks", result[8]), result[8]);
             }
             MoreScriptIDE.addOutput(I18n.get("tool.common.filled", result[8]));
         }

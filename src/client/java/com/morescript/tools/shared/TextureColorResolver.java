@@ -1,7 +1,7 @@
 package com.morescript.tools.shared;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Weighted shape-vs-color block resolver for texture-based coloring.
@@ -63,7 +63,7 @@ public final class TextureColorResolver implements VoxelizationHelper.BlockResol
         if (family != null) {
             Block variantBlock = BlockColorPalette.variantFor(family, slot);
             if (variantBlock != null) {
-                variantCandidate = BlockPalette.copyProperties(geo, variantBlock.getDefaultState());
+                variantCandidate = BlockPalette.copyProperties(geo, variantBlock.defaultBlockState());
                 variantColorScore = colorScore(family.color, target);
             }
         }

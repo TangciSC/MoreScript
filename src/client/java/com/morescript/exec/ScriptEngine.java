@@ -24,8 +24,8 @@ import com.morescript.api.noise.basic.BasicNoiseApi;
 import com.morescript.api.noise.cellular.CellularNoiseApi;
 import com.morescript.api.noise.spectral.SpectralNoiseApi;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
 
 public class ScriptEngine {
 
@@ -91,7 +91,7 @@ public class ScriptEngine {
         globals.set("index", LuaValue.valueOf(i));
     }
 
-    public void setGizmoPositions(List<net.minecraft.util.math.Vec3d> positions) {
+    public void setGizmoPositions(List<net.minecraft.world.phys.Vec3> positions) {
         var t = new LuaTable();
         for (int i = 0; i < positions.size(); i++) {
             var v = positions.get(i);
